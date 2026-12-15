@@ -19,8 +19,9 @@ struct SynthVoice {
     active: bool,
     releasing: bool,
     note: u8,
-    phase1: f32,
-    phase2: f32,
+    phase_a: f32,
+    phase_b: f32,
+    phase_sub: f32,
     env: f32,
     vel_gain: f32,
 }
@@ -31,8 +32,9 @@ impl Default for SynthVoice {
             active: false,
             releasing: false,
             note: 60,
-            phase1: 0.0,
-            phase2: 0.0,
+            phase_a: 0.0,
+            phase_b: 0.0,
+            phase_sub: 0.0,
             env: 0.0,
             vel_gain: 0.0,
         }
@@ -58,21 +60,28 @@ pub struct MonitorSynth {
     filter_norm: f32,
     lp_y1: f32,
     lp_y2: f32,
+    delay_buf: Vec<f32>,
+    delay_idx: usize,
     rng: u32,
 }
 
 impl MonitorSynth {
     pub fn new(sample_rate: f32, enabled: bool, volume: f32) -> Self {
+        let sr = sample_rate.max(8000.0);
+        // Pre-allocate ~220ms stereo/mono feedback delay line (zero runtime allocations)
+        let delay_len = ((sr * 0.22).round() as usize).max(1024);
         Self {
-            sample_rate: sample_rate.max(8000.0),
+            sample_rate: sr,
             enabled,
             volume: volume.clamp(0.0, 1.0),
             voices: [SynthVoice::default(); 8],
             drums: [DrumVoice::default(); 6],
             bend_semis: 0.0,
-            filter_norm: 0.45,
+            filter_norm: 0.55,
             lp_y1: 0.0,
             lp_y2: 0.0,
+            delay_buf: vec![0.0; delay_len],
+            delay_idx: 0,
             rng: 0x1234_5678,
         }
     }
@@ -96,8 +105,7 @@ impl MonitorSynth {
                 self.bend_semis = norm * (range_semis.max(1) as f32);
             }
             SynthCommand::NoteOn { note, velocity } => {
-                let vel_gain = (velocity as f32 / 127.0).clamp(0.1, 1.0);
-                // Reuse voice with same note, else free voice, else steal lowest env
+                let vel_gain = (velocity as f32 / 127.0).clamp(0.15, 1.0);
                 let mut slot = self.voices.iter().position(|v| v.active && v.note == note);
                 if slot.is_none() {
                     slot = self.voices.iter().position(|v| !v.active);
@@ -115,9 +123,10 @@ impl MonitorSynth {
                         active: true,
                         releasing: false,
                         note,
-                        phase1: self.voices[idx].phase1,
-                        phase2: self.voices[idx].phase2,
-                        env: self.voices[idx].env.max(0.02),
+                        phase_a: self.voices[idx].phase_a,
+                        phase_b: self.voices[idx].phase_b,
+                        phase_sub: self.voices[idx].phase_sub,
+                        env: self.voices[idx].env.max(0.03),
                         vel_gain,
                     };
                 }
@@ -164,10 +173,10 @@ impl MonitorSynth {
         }
 
         let dt = 1.0 / self.sample_rate;
-        let attack_step = dt / 0.008;
-        let release_step = dt / 0.085;
+        let attack_step = dt / 0.012;
+        let release_step = dt / 0.210;
 
-        // Polyphonic saw + sub oscillator mix
+        // Lush detuned dual-saw + warm sub oscillator mix
         let mut synth_mix = 0.0f32;
         for v in &mut self.voices {
             if !v.active {
@@ -184,24 +193,34 @@ impl MonitorSynth {
                 v.env = (v.env + attack_step).min(1.0);
             }
 
-            let freq = midi_to_hz(v.note as f32 + self.bend_semis);
-            let inc1 = freq * dt;
-            let inc2 = (freq * 0.501) * dt;
-            v.phase1 = (v.phase1 + inc1).fract();
-            v.phase2 = (v.phase2 + inc2).fract();
+            let base_hz = midi_to_hz(v.note as f32 + self.bend_semis);
+            let hz_a = base_hz * 0.9965; // ~ -6 cents
+            let hz_b = base_hz * 1.0035; // ~ +6 cents
+            let hz_sub = base_hz * 0.5;
 
-            let saw1 = v.phase1 * 2.0 - 1.0;
-            let sub = (v.phase2 * 2.0 * PI).sin();
-            synth_mix += (0.65 * saw1 + 0.35 * sub) * v.env * v.vel_gain * 0.24;
+            v.phase_a = (v.phase_a + hz_a * dt).fract();
+            v.phase_b = (v.phase_b + hz_b * dt).fract();
+            v.phase_sub = (v.phase_sub + hz_sub * dt).fract();
+
+            let saw_a = v.phase_a * 2.0 - 1.0;
+            let saw_b = v.phase_b * 2.0 - 1.0;
+            let sub = (v.phase_sub * 2.0 * PI).sin();
+            synth_mix += (0.36 * saw_a + 0.36 * saw_b + 0.28 * sub) * v.env * v.vel_gain * 0.25;
         }
 
-        // Smooth 2-pole resonant low-pass controlled by Vowel CC
-        let cutoff = 240.0 * (18.0_f32).powf(self.filter_norm);
+        // Smooth 2-pole resonant low-pass controlled by Vowel CC (warmer 320..5200 Hz sweep)
+        let cutoff = 320.0 * (16.25_f32).powf(self.filter_norm);
         let g = (1.0 - (-2.0 * PI * cutoff / self.sample_rate).exp()).clamp(0.01, 0.72);
-        let fb = 0.28 * (self.lp_y1 - self.lp_y2);
+        let fb = 0.22 * (self.lp_y1 - self.lp_y2);
         self.lp_y1 += g * (synth_mix + fb - self.lp_y1);
         self.lp_y2 += g * (self.lp_y1 - self.lp_y2);
         let filtered_synth = self.lp_y2;
+
+        // Subtle ambient feedback delay on synth voice (makes humming melodies & arps feel musical)
+        let delayed = self.delay_buf[self.delay_idx];
+        self.delay_buf[self.delay_idx] = (filtered_synth + delayed * 0.30).clamp(-1.5, 1.5);
+        self.delay_idx = (self.delay_idx + 1) % self.delay_buf.len();
+        let wet_synth = filtered_synth + delayed * 0.24;
 
         // Synthesized drum voices
         let mut drum_mix = 0.0f32;
@@ -269,6 +288,6 @@ impl MonitorSynth {
             drum_mix += out * gain;
         }
 
-        ((filtered_synth + drum_mix) * self.volume).tanh()
+        ((wet_synth + drum_mix) * self.volume).tanh()
     }
 }

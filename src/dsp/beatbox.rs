@@ -146,6 +146,10 @@ impl BeatboxDetector {
         let mut is_transient = onset_spike;
 
         if self.pending_classify_delay_hops > 0 {
+            if !enabled && self.training_pad.is_none() {
+                self.pending_classify_delay_hops = 0;
+                return (false, None);
+            }
             self.pending_peak_rms = self.pending_peak_rms.max(hop_rms);
             self.pending_classify_delay_hops -= 1;
             is_transient = true;
@@ -206,7 +210,8 @@ impl BeatboxDetector {
             && self.cooldown_remaining_ms <= 0.0
         {
             self.cooldown_remaining_ms = cooldown_ms.max(45.0);
-            self.pending_classify_delay_hops = 1; // wait 1 hop (~5ms) to capture full burst
+            // Wait 3 hops (~16ms @ 48kHz) so YIN can confirm voiced singing vs percussive beatbox
+            self.pending_classify_delay_hops = 3;
             self.pending_peak_rms = hop_rms;
         }
 
@@ -376,15 +381,17 @@ mod tests {
         let loud_hop = vec![0.6f32; 256];
         let silent_hop = vec![0.0f32; 256];
 
-        // Prime slow env low, then trigger 1 loud spike
-        history.extend_from_slice(&loud_hop);
-        let _ = det.process_hop(
-            &loud_hop, &history, 5.33, true, 0.7, 120.0, -42.0, &mut pads,
-        );
-        history.extend_from_slice(&loud_hop);
-        let (_, ev1) = det.process_hop(
-            &loud_hop, &history, 5.33, true, 0.7, 120.0, -42.0, &mut pads,
-        );
+        // Prime slow env low, then trigger 1 loud spike and advance through 3-hop classification window
+        let mut ev1 = None;
+        for _ in 0..4 {
+            history.extend_from_slice(&loud_hop);
+            let (_, ev) = det.process_hop(
+                &loud_hop, &history, 5.33, true, 0.7, 120.0, -42.0, &mut pads,
+            );
+            if ev.is_some() {
+                ev1 = ev;
+            }
+        }
         assert!(ev1.is_some(), "first transient should trigger");
 
         // Silence briefly then another loud burst within 120ms cooldown -> blocked

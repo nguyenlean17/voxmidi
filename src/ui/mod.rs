@@ -3,11 +3,12 @@ use std::f32::consts::TAU;
 use std::time::{Duration, Instant};
 
 use crate::audio::{AudioManager, UiTelemetry, WorkerCommand};
-use crate::config::{AppConfig, InputChannelMode};
+use crate::config::{AppConfig, InputChannelMode, PlayPreset};
+use crate::dsp::arp::{ArpMode, ArpRate};
 use crate::dsp::beatbox::{default_drum_pads, NUM_PADS};
 use crate::dsp::state_machine::{PitchBendMode, TriggerMode};
 use crate::dsp::theory::{
-    build_scale_mask, midi_to_note_name, ChordMode, Key, ScaleKind, NOTE_NAMES,
+    build_scale_mask, hz_to_midi, midi_to_note_name, ChordMode, Key, ScaleKind, NOTE_NAMES,
 };
 
 const BG_DARK: egui::Color32 = egui::Color32::from_rgb(11, 14, 20);
@@ -23,6 +24,7 @@ const TEXT_MUTED: egui::Color32 = egui::Color32::from_rgb(148, 163, 184);
 pub struct VoxMidiApp {
     audio: AudioManager,
     cfg: AppConfig,
+    active_preset: Option<PlayPreset>,
     show_fl_guide: bool,
     show_midi_log: bool,
     save_toast: Option<(String, Instant)>,
@@ -47,10 +49,94 @@ impl VoxMidiApp {
         Self {
             audio,
             cfg,
+            active_preset: Some(PlayPreset::EasyMelody),
             show_fl_guide: false,
             show_midi_log: false,
             save_toast: None,
         }
+    }
+
+    fn render_preset_bar(&mut self, ui: &mut egui::Ui, tel: &UiTelemetry) {
+        egui::Frame::NONE
+            .fill(egui::Color32::from_rgb(15, 19, 28))
+            .stroke(egui::Stroke::new(1.0_f32, CARD_BORDER))
+            .corner_radius(egui::CornerRadius::same(8))
+            .inner_margin(egui::Margin::symmetric(12, 6))
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        egui::RichText::new("Play Style:")
+                            .strong()
+                            .size(12.0)
+                            .color(TEXT_MUTED),
+                    );
+                    for preset in PlayPreset::ALL {
+                        let selected = self.active_preset == Some(preset);
+                        let btn = egui::Button::new(
+                            egui::RichText::new(preset.name()).size(12.0).color(if selected {
+                                BG_DARK
+                            } else {
+                                egui::Color32::WHITE
+                            }),
+                        )
+                        .fill(if selected {
+                            CYAN
+                        } else {
+                            egui::Color32::from_rgb(28, 34, 48)
+                        });
+                        if ui.add(btn).on_hover_text(preset.hint()).clicked() {
+                            self.cfg.apply_preset(preset);
+                            self.active_preset = Some(preset);
+                        }
+                    }
+
+                    ui.separator();
+
+                    let can_center = tel.gate_open && tel.pitch_hz.is_some();
+                    if ui
+                        .add_enabled(
+                            can_center,
+                            egui::Button::new(
+                                egui::RichText::new("◎ Center Voice")
+                                    .size(12.0)
+                                    .color(EMERALD),
+                            ),
+                        )
+                        .on_hover_text(
+                            "Hum comfortably and click to map your natural pitch to the current Key's root note",
+                        )
+                        .clicked()
+                    {
+                        if let Some(hz) = tel.pitch_hz {
+                            let sung_midi =
+                                hz_to_midi(hz) + (self.cfg.octave_shift as f32) * 12.0;
+                            let sung_pc = sung_midi.rem_euclid(12.0);
+                            let key_pc = self.cfg.key.semitone() as f32;
+                            let mut delta = key_pc - sung_pc;
+                            if delta > 6.0 {
+                                delta -= 12.0;
+                            } else if delta < -6.0 {
+                                delta += 12.0;
+                            }
+                            self.cfg.comfort_offset_semitones = delta.clamp(-6.0, 6.0);
+                        }
+                    }
+
+                    if self.cfg.comfort_offset_semitones.abs() > 0.05 {
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "{:+.1} st",
+                                self.cfg.comfort_offset_semitones
+                            ))
+                            .size(11.0)
+                            .color(EMERALD),
+                        );
+                        if ui.small_button("Reset").clicked() {
+                            self.cfg.comfort_offset_semitones = 0.0;
+                        }
+                    }
+                });
+            });
     }
 
     fn sync_config_to_worker(&self) {
@@ -261,7 +347,19 @@ impl VoxMidiApp {
             });
             ui.add_space(6.0);
 
-            // Input Level dB Meter + Gate marker
+            // Mic Gain + Input Level dB Meter
+            ui.horizontal(|ui| {
+                ui.label(
+                    egui::RichText::new("Mic Gain:")
+                        .size(11.5)
+                        .color(TEXT_MUTED),
+                );
+                ui.add(
+                    egui::Slider::new(&mut self.cfg.input_gain_db, 0.0..=24.0)
+                        .prefix("+")
+                        .suffix(" dB"),
+                );
+            });
             self.draw_input_meter(ui, tel);
             ui.add_space(8.0);
 
@@ -308,6 +406,43 @@ impl VoxMidiApp {
 
             ui.add_space(4.0);
             ui.horizontal(|ui| {
+                ui.label(egui::RichText::new("Arp:").color(TEXT_MUTED));
+                egui::ComboBox::from_id_salt("arp_mode_combo")
+                    .width(96.0)
+                    .selected_text(self.cfg.arp_mode.name())
+                    .show_ui(ui, |ui| {
+                        for am in ArpMode::ALL {
+                            ui.selectable_value(&mut self.cfg.arp_mode, am, am.name());
+                        }
+                    });
+                egui::ComboBox::from_id_salt("arp_rate_combo")
+                    .width(58.0)
+                    .selected_text(self.cfg.arp_rate.name())
+                    .show_ui(ui, |ui| {
+                        for ar in ArpRate::ALL {
+                            ui.selectable_value(&mut self.cfg.arp_rate, ar, ar.name());
+                        }
+                    });
+                ui.add(
+                    egui::DragValue::new(&mut self.cfg.arp_bpm)
+                        .range(60.0..=190.0)
+                        .speed(0.5)
+                        .suffix(" BPM"),
+                );
+            });
+
+            if self.cfg.arp_mode != ArpMode::Off {
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new("Arp Gate:").color(TEXT_MUTED));
+                    ui.add(
+                        egui::Slider::new(&mut self.cfg.arp_gate, 0.25..=0.95)
+                            .custom_formatter(|v, _| format!("{:.0}%", v * 100.0)),
+                    );
+                });
+            }
+
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
                 ui.label(egui::RichText::new("Chords:").color(TEXT_MUTED));
                 egui::ComboBox::from_id_salt("chord_combo")
                     .width(120.0)
@@ -327,6 +462,43 @@ impl VoxMidiApp {
                     self.cfg.octave_shift = (self.cfg.octave_shift + 1).min(2);
                 }
             });
+
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new("Arp:").color(TEXT_MUTED));
+                egui::ComboBox::from_id_salt("arp_mode_combo")
+                    .width(96.0)
+                    .selected_text(self.cfg.arp_mode.name())
+                    .show_ui(ui, |ui| {
+                        for am in ArpMode::ALL {
+                            ui.selectable_value(&mut self.cfg.arp_mode, am, am.name());
+                        }
+                    });
+                egui::ComboBox::from_id_salt("arp_rate_combo")
+                    .width(58.0)
+                    .selected_text(self.cfg.arp_rate.name())
+                    .show_ui(ui, |ui| {
+                        for ar in ArpRate::ALL {
+                            ui.selectable_value(&mut self.cfg.arp_rate, ar, ar.name());
+                        }
+                    });
+                ui.add(
+                    egui::DragValue::new(&mut self.cfg.arp_bpm)
+                        .range(60.0..=190.0)
+                        .speed(0.5)
+                        .suffix(" BPM"),
+                );
+            });
+
+            if self.cfg.arp_mode != ArpMode::Off {
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new("Arp Gate:").color(TEXT_MUTED));
+                    ui.add(
+                        egui::Slider::new(&mut self.cfg.arp_gate, 0.25..=0.95)
+                            .custom_formatter(|v, _| format!("{:.0}%", v * 100.0)),
+                    );
+                });
+            }
 
             ui.add_space(4.0);
             ui.horizontal(|ui| {
@@ -857,6 +1029,43 @@ impl VoxMidiApp {
 
             ui.add_space(4.0);
             ui.horizontal(|ui| {
+                ui.label(egui::RichText::new("Arp:").color(TEXT_MUTED));
+                egui::ComboBox::from_id_salt("arp_mode_combo")
+                    .width(96.0)
+                    .selected_text(self.cfg.arp_mode.name())
+                    .show_ui(ui, |ui| {
+                        for am in ArpMode::ALL {
+                            ui.selectable_value(&mut self.cfg.arp_mode, am, am.name());
+                        }
+                    });
+                egui::ComboBox::from_id_salt("arp_rate_combo")
+                    .width(58.0)
+                    .selected_text(self.cfg.arp_rate.name())
+                    .show_ui(ui, |ui| {
+                        for ar in ArpRate::ALL {
+                            ui.selectable_value(&mut self.cfg.arp_rate, ar, ar.name());
+                        }
+                    });
+                ui.add(
+                    egui::DragValue::new(&mut self.cfg.arp_bpm)
+                        .range(60.0..=190.0)
+                        .speed(0.5)
+                        .suffix(" BPM"),
+                );
+            });
+
+            if self.cfg.arp_mode != ArpMode::Off {
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new("Arp Gate:").color(TEXT_MUTED));
+                    ui.add(
+                        egui::Slider::new(&mut self.cfg.arp_gate, 0.25..=0.95)
+                            .custom_formatter(|v, _| format!("{:.0}%", v * 100.0)),
+                    );
+                });
+            }
+
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
                 ui.label("Sensitivity:");
                 ui.add(egui::Slider::new(
                     &mut self.cfg.beatbox_sensitivity,
@@ -1099,10 +1308,12 @@ impl eframe::App for VoxMidiApp {
             )
             .show(ctx, |ui| {
                 self.render_top_bar(ui, &tel);
-                ui.add_space(6.0);
+                ui.add_space(5.0);
+                self.render_preset_bar(ui, &tel);
+                ui.add_space(5.0);
                 self.render_fl_banner(ui, &tel);
                 if self.show_fl_guide || !tel.has_virtual_midi_port {
-                    ui.add_space(6.0);
+                    ui.add_space(5.0);
                 }
 
                 ui.columns(3, |cols| {

@@ -57,6 +57,7 @@ pub struct StateMachineSettings {
     pub scoop_filter_ms: f32,
     pub note_lock_semitones: f32,
     pub octave_shift: i8,
+    pub comfort_offset_semitones: f32,
     pub min_note: u8,
     pub max_note: u8,
     pub scale_mask: [bool; 12],
@@ -78,6 +79,7 @@ impl Default for StateMachineSettings {
             scoop_filter_ms: 22.0,
             note_lock_semitones: 0.62,
             octave_shift: 0,
+            comfort_offset_semitones: 0.0,
             min_note: 36,
             max_note: 96,
             scale_mask: [true; 12],
@@ -101,6 +103,10 @@ pub struct MidiStateMachine {
     last_rms_db: f32,
     last_bend_value: u16,
     reattack_cooldown_ms: f32,
+    median_buf: [f32; 5],
+    median_idx: usize,
+    median_len: usize,
+    last_velocity: u8,
 }
 
 impl MidiStateMachine {
@@ -115,7 +121,15 @@ impl MidiStateMachine {
             last_rms_db: -96.0,
             last_bend_value: 8192,
             reattack_cooldown_ms: 0.0,
+            median_buf: [0.0; 5],
+            median_idx: 0,
+            median_len: 0,
+            last_velocity: 96,
         }
+    }
+
+    pub fn last_velocity(&self) -> u8 {
+        self.last_velocity
     }
 
     pub fn active_notes(&self) -> &[(u8, u8)] {
@@ -147,15 +161,30 @@ impl MidiStateMachine {
         self.candidate_elapsed_ms = 0.0;
         self.gate_open = false;
         self.hold_elapsed_ms = 0.0;
+        self.median_len = 0;
+        self.median_idx = 0;
+    }
+
+    fn smooth_pitch_median(&mut self, raw_midi: f32) -> f32 {
+        self.median_buf[self.median_idx] = raw_midi;
+        self.median_idx = (self.median_idx + 1) % 5;
+        if self.median_len < 5 {
+            self.median_len += 1;
+        }
+        let mut tmp = [0.0f32; 5];
+        tmp[..self.median_len].copy_from_slice(&self.median_buf[..self.median_len]);
+        tmp[..self.median_len]
+            .sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        tmp[self.median_len / 2]
     }
 
     fn rms_db_to_velocity(rms_db: f32, open_db: f32, fixed: Option<u8>) -> u8 {
         if let Some(v) = fixed {
             return v.clamp(1, 127);
         }
-        let norm = ((rms_db - open_db) / 36.0).clamp(0.0, 1.0);
-        let curved = norm.powf(0.75);
-        (36.0 + curved * 91.0).round().clamp(1.0, 127.0) as u8
+        let norm = ((rms_db - open_db) / 30.0).clamp(0.0, 1.0);
+        let curved = norm.powf(0.65);
+        (64.0 + curved * 63.0).round().clamp(1.0, 127.0) as u8
     }
 
     /// Process one hop frame of audio telemetry (`dt_ms` elapsed since previous frame).
@@ -212,20 +241,31 @@ impl MidiStateMachine {
             return;
         };
 
-        let raw_midi = hz_to_midi(hz) + (settings.octave_shift as f32) * 12.0;
+        let raw_midi = hz_to_midi(hz)
+            + (settings.octave_shift as f32) * 12.0
+            + settings.comfort_offset_semitones;
+        let smoothed_midi = self.smooth_pitch_median(raw_midi);
         let quantized = quantize_to_scale(
-            raw_midi,
+            smoothed_midi,
             &settings.scale_mask,
             settings.min_note,
             settings.max_note,
         );
 
-        // 3. Apply semitone hysteresis relative to currently sounding root note
+        // 3. Scale-aware midpoint hysteresis:
+        // Holds current note across semitone/wide-scale boundaries until the new note is clearly closer by `margin`.
         let target_note = if let Some(curr) = self.active_root {
-            if (raw_midi - curr as f32).abs() < settings.note_lock_semitones {
+            if quantized == curr {
                 curr
             } else {
-                quantized
+                let d_curr = (smoothed_midi - curr as f32).abs();
+                let d_new = (smoothed_midi - quantized as f32).abs();
+                let margin = (settings.note_lock_semitones * 0.55).clamp(0.10, 0.70);
+                if d_curr < settings.note_lock_semitones || (d_new + margin >= d_curr) {
+                    curr
+                } else {
+                    quantized
+                }
             }
         } else {
             quantized
@@ -233,6 +273,7 @@ impl MidiStateMachine {
 
         // 4. Note transition & scoop filter
         let velocity = Self::rms_db_to_velocity(rms_db, open_db, settings.fixed_velocity);
+        self.last_velocity = velocity;
         let sudden_loud_reattack = matches!(settings.trigger_mode, TriggerMode::Retrigger)
             && self.active_root == Some(target_note)
             && (rms_db - self.last_rms_db) > 9.5
@@ -267,9 +308,9 @@ impl MidiStateMachine {
             self.candidate_elapsed_ms = 0.0;
         }
 
-        // 5. Expressive Pitch Bend
+        // 5. Expressive Pitch Bend (uses smoothed pitch so jitter doesn't wobble)
         if let Some(root) = self.active_root {
-            let bend = self.compute_pitch_bend(raw_midi, root, settings);
+            let bend = self.compute_pitch_bend(smoothed_midi, root, settings);
             if bend != self.last_bend_value {
                 self.last_bend_value = bend;
                 out.push(MidiAction::PitchBend {
@@ -356,10 +397,13 @@ impl MidiStateMachine {
             PitchBendMode::Natural => {
                 let dz_semis = (settings.bend_deadzone_cents / 100.0).max(0.0);
                 let abs_diff = diff_semis.abs();
-                if abs_diff <= dz_semis {
+                // Keep Natural pitch bend gently in-key (<= 0.40 semitones) so vibrato stays musical
+                // and reset toward center if raw voice is sitting far in a wide scale gap.
+                if abs_diff <= dz_semis || abs_diff > 0.70 {
                     8192
                 } else {
-                    let shifted = (abs_diff - dz_semis) * diff_semis.signum();
+                    let excess = (abs_diff - dz_semis).min(0.40);
+                    let shifted = excess * diff_semis.signum();
                     let norm = (shifted / range).clamp(-1.0, 1.0);
                     (8192.0 + norm * 8191.0).round().clamp(0.0, 16383.0) as u16
                 }
@@ -494,5 +538,98 @@ mod tests {
             })
             .collect();
         assert_eq!(offs.len(), 3);
+    }
+
+    #[test]
+    fn midpoint_hysteresis_prevents_pentatonic_flutter() {
+        let mut sm = MidiStateMachine::new();
+        let mut settings = StateMachineSettings::default();
+        settings.scoop_filter_ms = 5.0;
+        settings.note_lock_semitones = 0.72;
+        settings.scale_mask = build_scale_mask(Key::C, ScaleKind::PentatonicMinor); // C(60), Eb(63), F(65)
+
+        let mut actions = Vec::new();
+        for _ in 0..5 {
+            sm.process_frame(
+                5.33,
+                -22.0,
+                Some(midi_to_hz(60.0)),
+                0.96,
+                false,
+                &settings,
+                &mut actions,
+            );
+        }
+        assert_eq!(sm.active_root(), Some(60));
+        actions.clear();
+
+        // Wobble across the 1.5-semitone midpoint between C4 (60) and Eb4 (63): 61.4 -> 61.6 -> 61.4
+        for &m in &[61.4_f32, 61.6, 61.4, 61.6, 61.5] {
+            sm.process_frame(
+                5.33,
+                -22.0,
+                Some(midi_to_hz(m)),
+                0.96,
+                false,
+                &settings,
+                &mut actions,
+            );
+        }
+        assert_eq!(
+            sm.active_root(),
+            Some(60),
+            "should hold C4 across wide pentatonic midpoint wobble"
+        );
+    }
+
+    #[test]
+    fn natural_pitch_bend_clamped_in_key() {
+        let mut sm = MidiStateMachine::new();
+        let mut settings = StateMachineSettings::default();
+        settings.scoop_filter_ms = 5.0;
+        settings.bend_mode = PitchBendMode::Natural;
+        settings.bend_range_semitones = 2;
+        settings.bend_deadzone_cents = 20.0;
+        settings.scale_mask = build_scale_mask(Key::C, ScaleKind::PentatonicMinor);
+
+        let mut actions = Vec::new();
+        for _ in 0..5 {
+            sm.process_frame(
+                5.33,
+                -22.0,
+                Some(midi_to_hz(60.0)),
+                0.96,
+                false,
+                &settings,
+                &mut actions,
+            );
+        }
+        actions.clear();
+
+        // Sing 1.1 semitones above C4 (sitting in the wide scale gap) -> bend should stay centered (8192)
+        for _ in 0..5 {
+            sm.process_frame(
+                5.33,
+                -22.0,
+                Some(midi_to_hz(61.1)),
+                0.96,
+                false,
+                &settings,
+                &mut actions,
+            );
+        }
+        let max_bend_dev = actions
+            .iter()
+            .filter_map(|a| match a {
+                MidiAction::PitchBend { value, .. } => Some((*value as i32 - 8192).abs()),
+                _ => None,
+            })
+            .max()
+            .unwrap_or(0);
+        // At 2-semitone range, 0.40 semitones = 1638 bend units max
+        assert!(
+            max_bend_dev <= 1650,
+            "bend deviation too large: {max_bend_dev}"
+        );
     }
 }

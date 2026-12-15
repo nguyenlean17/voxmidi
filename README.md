@@ -12,17 +12,18 @@ VoxMIDI is an open-source, low-latency Rust desktop application inspired by Voch
 
 ## Features
 
-- **Real-Time YIN Pitch Tracking (`~5.3 ms` hop @ `48 kHz`):** 70 Hz Butterworth high-pass filter, `1536`-sample YIN estimator with parabolic sub-cent interpolation, and a 3-frame octave-jump guard.
-- **Circular 12-Note Scale Wheel & Auto-Chords:** Lock your voice to 11 built-in scales (or click individual notes on the wheel for custom scales), shift octaves (`-2..+2`), and stack diatonic **Triads**, **7ths**, **Power**, **Octaves**, **Sus2**, **Sus4**, or **Open Triads** in real time.
+- **Real-Time YIN Pitch Tracking (`~5.3 ms` hop @ `48 kHz`):** 70 Hz Butterworth high-pass filter, `1536`-sample YIN estimator with parabolic sub-cent interpolation, 5-frame median pitch smoothing, and a 3-frame octave-jump guard.
+- **1-Click Play Styles & Voice Centering:** Switch between **Easy Melody**, **Lush Chords**, **Groove Arp**, **Expressive Lead**, and **Beatbox Drums**, plus **Center Voice** to map your natural humming pitch straight to the key's tonic and `+0..24 dB` Mic Gain boost.
+- **Circular 12-Note Scale Wheel, Auto-Chords & BPM Arpeggiator:** Lock your voice to 11 built-in scales (defaults to **Pentatonic Minor** so imperfect humming never hits a sour note), stack diatonic chords, or drive a BPM-synced **Arpeggiator** (`Up`, `Down`, `Up/Down`, `Chord Pulse`, `Random`).
 - **Playability & Expression State Machine:**
   - Dual-threshold **Noise Gate** with hold timer.
   - **Scoop Filter** (`0..75 ms`) to suppress pitch glides at note attacks.
-  - **Note Lock** hysteresis (`0.25..1.10 st`) so vibrato doesn't flutter across semitone boundaries.
-  - **Legato** (glide-friendly) and **Retrigger** modes with dynamic loudness-to-velocity mapping.
-  - **Pitch Bend** (`Off`, `Natural` with adjustable cent deadzone, `Continuous` at `±2` or `±12` semitones) + **PANIC** (`All Notes Off` across Ch 1–16).
+  - Scale-aware **Note Lock** hysteresis (`0.25..1.10 st`) so vibrato and wide-scale midpoints don't flutter.
+  - **Legato** (glide-friendly) and **Retrigger** modes with forgiving dynamic velocity (`64..127`) or fixed velocity.
+  - **Pitch Bend** (`Off`, `Natural` clamped in-key with deadzone, `Continuous`) + **PANIC** (`All Notes Off` across Ch 1–16).
 - **2D Vowel Formant Modulation:** Real-time `1024`-pt FFT spectral tracker (`OO → OH → AH → EH → EE`) driving smoothed MIDI CC (default `CC 74` Filter Cutoff) plus optional Breath/Envelope CC (`CC 11` / `CC 1`).
-- **4-Pad Beatbox Drum Triggers + 5-Hit Calibration:** Fast transient onset detector with refractory cooldown and 10-D volume-invariant spectral/ZCR classifier (**Kick** `36`, **Snare** `38`, **Hi-Hat** `42`, **Clap** `39`). Includes **Train (5x)** per-pad calibration saved to `%APPDATA%\VoxMIDI\config.json` and 1-click **Ch 10 (FPC)** / **Ch 1 (Rack)** routing.
-- **Built-in Monitor Synth:** Lock-free polyphonic saw+sub synth (with vowel-controlled resonant low-pass filter) and synthesized 808/drum voices so you can audition and calibrate immediately without a DAW open.
+- **4-Pad Beatbox Drum Triggers + 5-Hit Calibration:** Voiced-vs-unvoiced separation prevents singing from triggering accidental drums, with 10-D spectral/ZCR classification (**Kick** `36`, **Snare** `38`, **Hi-Hat** `42`, **Clap** `39`) and **Train (5x)** per-pad calibration saved to `%APPDATA%\VoxMIDI\config.json`.
+- **Lush Built-in Monitor Synth:** Lock-free detuned dual-saw + sub synth with vowel-controlled low-pass filter, ambient feedback delay, and synthesized 808/drum voices so you can audition and calibrate immediately without a DAW open.
 
 ---
 
@@ -105,7 +106,8 @@ The compiled executable is written to `target\release\voxmidi.exe`.
 | [`src/config.rs`](src/config.rs) | Serializable settings, input channel modes, and `%APPDATA%\VoxMIDI\config.json` persistence |
 | [`src/dsp/pitch.rs`](src/dsp/pitch.rs) | 70 Hz Butterworth HPF and YIN pitch tracker with octave-jump suppression |
 | [`src/dsp/theory.rs`](src/dsp/theory.rs) | Keys, 11 scales, custom 12-bit masks, and diatonic chord voicings |
-| [`src/dsp/state_machine.rs`](src/dsp/state_machine.rs) | Noise gate, scoop filter, hysteresis, legato/retrigger, pitch bend, and stuck-note guard |
+| [`src/dsp/arp.rs`](src/dsp/arp.rs) | BPM-synced arpeggiator and rhythmic chord pulse engine |
+| [`src/dsp/state_machine.rs`](src/dsp/state_machine.rs) | Median smoothing, noise gate, scoop filter, midpoint hysteresis, pitch bend, and stuck-note guard |
 | [`src/dsp/formant.rs`](src/dsp/formant.rs) | FFT vowel formant tracker (`OO`–`EE`) and breath/envelope CC generator |
 | [`src/dsp/beatbox.rs`](src/dsp/beatbox.rs) | Transient onset detector, 10-D drum classifier, and 5-hit calibration |
 | [`src/audio/mod.rs`](src/audio/mod.rs) | `cpal` WASAPI audio capture/output, lock-free `rtrb` worker, and DSP orchestration |

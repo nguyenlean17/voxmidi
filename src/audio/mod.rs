@@ -694,7 +694,12 @@ fn run_worker_loop(
 
         dsp.push_samples(
             &sample_buf,
+            cfg.input_gain_db,
             &sm_settings,
+            cfg.arp_mode,
+            cfg.arp_rate,
+            cfg.arp_bpm,
+            cfg.arp_gate,
             cfg.vowel_cc_enabled,
             cfg.vowel_cc_num,
             cfg.vowel_smoothing,
