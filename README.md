@@ -1,126 +1,196 @@
-# VoxMIDI
+<div align="center">
 
-[![CI](https://github.com/nguyenlean17/voxmidi/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenlean17/voxmidi/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](LICENSE)
-[![Rust](https://img.shields.io/badge/Rust-2021-orange.svg)](https://www.rust-lang.org/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg)](#fl-studio-setup-guide)
+<img src="assets/hero-banner.png" alt="VoxMIDI — Voice to MIDI Studio" width="100%" />
 
-**Turn your voice into a live MIDI controller for FL Studio and any DAW.**  
-VoxMIDI is an open-source, low-latency Rust desktop application inspired by Vochlea Dubler 2 — sing or hum melodies and chords, shape synth filters with vowel formants, and trigger drums by beatboxing directly into your microphone.
+<br />
 
----
+**Sing, hum, or beatbox into your mic — play any synth, chord progression, arpeggio, or drum rack in FL Studio & any DAW at sub-10ms latency.**
 
-## Features
+An open-source, lock-free Rust alternative to Vochlea Dubler 2 — zero subscriptions, zero cloud latency, 100% local DSP.
 
-- **Real-Time YIN Pitch Tracking (`~5.3 ms` hop @ `48 kHz`):** 70 Hz Butterworth high-pass filter, `1536`-sample YIN estimator with parabolic sub-cent interpolation, 5-frame median pitch smoothing, and a 3-frame octave-jump guard.
-- **1-Click Play Styles & Voice Centering:** Switch between **Easy Melody**, **Lush Chords**, **Groove Arp**, **Expressive Lead**, and **Beatbox Drums**, plus **Center Voice** to map your natural humming pitch straight to the key's tonic and `+0..24 dB` Mic Gain boost.
-- **Circular 12-Note Scale Wheel, Auto-Chords & BPM Arpeggiator:** Lock your voice to 11 built-in scales (defaults to **Pentatonic Minor** so imperfect humming never hits a sour note), stack diatonic chords, or drive a BPM-synced **Arpeggiator** (`Up`, `Down`, `Up/Down`, `Chord Pulse`, `Random`).
-- **Playability & Expression State Machine:**
-  - Dual-threshold **Noise Gate** with hold timer.
-  - **Scoop Filter** (`0..75 ms`) to suppress pitch glides at note attacks.
-  - Scale-aware **Note Lock** hysteresis (`0.25..1.10 st`) so vibrato and wide-scale midpoints don't flutter.
-  - **Legato** (glide-friendly) and **Retrigger** modes with forgiving dynamic velocity (`64..127`) or fixed velocity.
-  - **Pitch Bend** (`Off`, `Natural` clamped in-key with deadzone, `Continuous`) + **PANIC** (`All Notes Off` across Ch 1–16).
-- **2D Vowel Formant Modulation:** Real-time `1024`-pt FFT spectral tracker (`OO → OH → AH → EH → EE`) driving smoothed MIDI CC (default `CC 74` Filter Cutoff) plus optional Breath/Envelope CC (`CC 11` / `CC 1`).
-- **4-Pad Beatbox Drum Triggers + 5-Hit Calibration:** Voiced-vs-unvoiced separation prevents singing from triggering accidental drums, with 10-D spectral/ZCR classification (**Kick** `36`, **Snare** `38`, **Hi-Hat** `42`, **Clap** `39`) and **Train (5x)** per-pad calibration saved to `%APPDATA%\VoxMIDI\config.json`.
-- **Lush Built-in Monitor Synth:** Lock-free detuned dual-saw + sub synth with vowel-controlled low-pass filter, ambient feedback delay, and synthesized 808/drum voices so you can audition and calibrate immediately without a DAW open.
+<p>
+  <a href="https://github.com/nguyenlean17/voxmidi/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/nguyenlean17/voxmidi/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI Status" />
+  </a>
+  <a href="https://github.com/nguyenlean17/voxmidi/releases/latest">
+    <img src="https://img.shields.io/github/v/release/nguyenlean17/voxmidi?style=for-the-badge&color=38BDF8&label=Release" alt="Latest Release" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-34D399?style=for-the-badge" alt="MIT License" />
+  </a>
+  <a href="https://www.rust-lang.org/">
+    <img src="https://img.shields.io/badge/Built%20With-Rust%202021-F97316?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 2021" />
+  </a>
+  <a href="#fl-studio-setup">
+    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
+  </a>
+  <a href="https://github.com/nguyenlean17/voxmidi/stargazers">
+    <img src="https://img.shields.io/github/stars/nguyenlean17/voxmidi?style=for-the-badge&color=F59E0B" alt="GitHub Stars" />
+  </a>
+</p>
 
----
+<p>
+  <a href="#download">Download</a> •
+  <a href="#why-voxmidi">Why VoxMIDI</a> •
+  <a href="#features">Features</a> •
+  <a href="#play-styles">Play Styles</a> •
+  <a href="#fl-studio-setup">FL Studio Setup</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#roadmap">Roadmap</a>
+</p>
 
-## DSP & Routing Architecture
-
-```mermaid
-flowchart LR
-    Mic["Microphone (WASAPI / cpal)"] -->|"Lock-free rtrb"| HPF["70 Hz High-Pass Filter"]
-    HPF --> Beatbox["Transient Onset + 10-D Beatbox Classifier"]
-    HPF --> YIN["YIN Pitch Tracker + Octave Guard"]
-    HPF --> Formant["1024-pt FFT Vowel Formant Tracker"]
-    YIN --> SM["Noise Gate + Scoop Filter + Scale & Chord State Machine"]
-    SM -->|"Notes & Pitch Bend"| MIDI["WinMM MIDI Out (midir)"]
-    Formant -->|"CC 74 / CC 11"| MIDI
-    Beatbox -->|"Ch 10 / Ch 1 Drum Notes"| MIDI
-    SM --> Synth["Built-in Monitor Synth"]
-    Formant --> Synth
-    Beatbox --> Synth
-    MIDI -->|"Virtual MIDI Loopback"| DAW["FL Studio / Any DAW"]
-```
+</div>
 
 ---
 
-## FL Studio Setup Guide
+## Studio Interface
 
-VoxMIDI runs as a standalone controller and outputs MIDI over a Windows virtual MIDI port (the same workflow as Dubler 2):
+<div align="center">
+  <img src="assets/screenshot.png" alt="VoxMIDI MK II — Tactile Voice-to-MIDI Hardware Interface" width="100%" />
+  <br />
+  <sub>Real desktop capture of <b>VoxMIDI MK II</b>: recessed OLED pitch &amp; parameter scope, 4 color-coded rotary encoders, 1-click Play Style keys, and interactive 12-note scale keybed.</sub>
+</div>
 
-1. **Create a Virtual MIDI Port:**
-   - Install/open **[loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html)** and add a port (e.g. `VoxMIDI`), **or** create a loopback endpoint in **Windows 11 MIDI Settings**.
-2. **Connect in VoxMIDI:**
-   - Launch `voxmidi.exe`, click `↻` next to **MIDI Out** in the top bar, and select your virtual port (e.g. `VoxMIDI`).
+---
+
+<h2 id="download">Download (Zero Setup for Producers)</h2>
+
+You do **not** need Rust or a compiler installed to use VoxMIDI:
+
+1. Grab **`voxmidi-windows-x86_64.zip`** from the [**Latest GitHub Release**](https://github.com/nguyenlean17/voxmidi/releases/latest).
+2. Extract and run `voxmidi.exe` — the built-in **Monitor Synth** lets you hum melodies, lush chords, arpeggios, and beatbox drums immediately before even opening your DAW.
+
+---
+
+<h2 id="why-voxmidi">Why VoxMIDI?</h2>
+
+Most audio-to-MIDI plugins either cost $200+, require you to sing with studio-perfect pitch, or lag noticeably on low notes. VoxMIDI is engineered around **forgiving musicality** so anyone can sketch chords, leads, and drum grooves in seconds.
+
+| Capability | **VoxMIDI (v0.2.0)** | **Vochlea Dubler 2** | **Typical Audio-to-MIDI VST** |
+| :--- | :---: | :---: | :---: |
+| **Price & License** | **Free / MIT Open Source** | ~$249 Paid | $0 – $99 |
+| **Scale Lock + Custom Wheel** | ✅ 11 scales + click-to-toggle wheel | ✅ | ⚠️ Usually basic |
+| **Diatonic Auto-Chords** | ✅ 7 voicings (`Triad`, `7th`, `Open`, `Sus`…) | ✅ | ❌ Single note only |
+| **BPM-Synced Arpeggiator** | ✅ Built-in (`Up`, `Down`, `Up/Down`, `Pulse`, `Random`) | ❌ | ❌ |
+| **Imperfect-Hum Smoothing** | ✅ 5-frame median + Scoop Filter + Midpoint Hysteresis | ✅ | ❌ Raw / jittery |
+| **Voiced vs. Beatbox Separation** | ✅ Pitch-first confirmation suppresses false hits | ✅ | ❌ |
+| **2D Vowel Formant CC** | ✅ Live `OO → EE` FFT tracker (`CC 74` / `1` / `11`) | ✅ | ❌ |
+| **5-Hit Beatbox Calibration** | ✅ Custom per-mic/voice centroids saved locally | ✅ | ❌ |
+| **Standalone Built-in Synth** | ✅ Dual-saw + sub + feedback delay + 808s | ✅ | ❌ Needs DAW |
+
+---
+
+<h2 id="features">Core Features</h2>
+
+- **Low-Latency YIN Pitch Engine (`~5.3 ms` hop @ `48 kHz`):** 70 Hz Butterworth high-pass filter, `1536`-sample YIN estimator with parabolic sub-cent interpolation, 5-frame median pitch smoothing, and a 3-frame octave-jump guard.
+- **Circular 12-Note Pitch Wheel & Auto-Chords:** Lock to 11 scales (defaults to **Pentatonic Minor** so casual humming can't hit a sour note), click any note on the wheel to customize your scale, shift octaves (`-2..+2`), and stack diatonic **Triads**, **7ths**, **Power**, **Octaves**, **Sus2**, **Sus4**, or **Open Triads**.
+- **Forgetting-Proof Playability State Machine:**
+  - Dual-threshold **Noise Gate** + hold timer so sustained humming doesn't chop.
+  - **Scoop Filter** (`0..75 ms`) to suppress pitch slides at note attacks.
+  - Scale-aware **Note Lock** hysteresis (`0.25..1.10 st`) to stop flutter across wide scale midpoints.
+  - **Legato** (glide-friendly) & **Retrigger** modes, plus **Pitch Bend** (`Off`, `Natural` clamped safely in-key, `Continuous`) and **PANIC** (`All Notes Off` across Ch 1–16).
+- **2D Vowel Formant Modulation:** Real-time `1024`-pt FFT spectral tracker (`OO → OH → AH → EH → EE`) driving smoothed MIDI CC (default `CC 74` Filter Cutoff) + optional Breath/Envelope CC (`CC 11` / `CC 1`).
+- **Beatbox Drum Triggers + 5-Hit Training:** Voiced-vs-unvoiced separation keeps singing from firing accidental drums, while unvoiced transients classify into **Kick** (`36`), **Snare** (`38`), **Hi-Hat** (`42`), or **Clap** (`39`) — click **Train (5x)** on any pad to calibrate to your own voice and mic.
+- **`◎ Center Voice` & Mic Gain (`+0..24 dB`):** Boost quiet mics cleanly and click **Center Voice** while humming comfortably to map your natural pitch straight to the key's tonic.
+
+---
+
+<h2 id="play-styles">1-Click Play Styles</h2>
+
+Pick a style from the top bar depending on what you want to play:
+
+| Play Style | Scale / Voicing | Best For |
+| :--- | :--- | :--- |
+| **Easy Melody** *(Default)* | Pentatonic Minor • Pitch Bend `Off` • Scoop `34 ms` | Effortless in-key humming with zero wrong notes |
+| **Lush Chords** | Natural Minor • `Open Triad` • Hold `175 ms` | Turning single hummed notes into rich pad/synth chords |
+| **Groove Arp** | Pentatonic Minor • `Up/Down` `1/8` @ `124 BPM` | Holding one hummed note to drive rhythmic synth arpeggios |
+| **Expressive Lead** | Natural Minor • `Legato` • Safe In-Key Pitch Bend | Expressive bends, vibrato, and dynamic loudness velocity |
+| **Beatbox Drums** | Melody `Off` • Beatbox `On` • `Ch 10 (FPC)` | Tight kick, snare, hi-hat, and clap finger-drumming by mouth |
+
+---
+
+<h2 id="fl-studio-setup">30-Second FL Studio Setup</h2>
+
+VoxMIDI runs alongside FL Studio just like Dubler 2 and sends live MIDI over a virtual loopback cable:
+
+1. **Create a Virtual MIDI Port (one-time):**
+   - Open **[loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html)**, type `VoxMIDI` in **New port-name**, and click **`+`** *(or create a loopback port in Windows 11 MIDI Settings)*.
+2. **Select the Port in VoxMIDI:**
+   - Launch `voxmidi.exe`, choose your microphone, click **`↻`** next to **MIDI Out**, and pick **`★ VoxMIDI`**.
+   - *(Optional)* Uncheck **Monitor Synth** once FL Studio is making sound.
 3. **Enable in FL Studio:**
-   - Open **FL Studio → Options → MIDI Settings (`F10`)**.
-   - Under **Input**, select your virtual MIDI port and click **Enable**.
-   - **Melody/Chords** send on **MIDI Channel 1** by default (plays whatever generator is selected in the Channel Rack).
-   - **Beatbox Drums** default to **MIDI Channel 10** (standard for **FPC**), or click **Ch 1 (Rack)** in the Beatbox panel to trigger single-channel drum racks.
+   - Press **`F10`** (**Options → MIDI Settings**), select **`VoxMIDI`** under **Input**, and click **Enable**.
+   - **Melodies / Chords / Arp** send on **Channel 1** (plays whichever generator is selected in the Channel Rack).
+   - **Beatbox Drums** send on **Channel 10** for **FPC** (or toggle **`Ch 1 (Rack)`** to trigger the active Channel Rack drum sampler).
+
+<details>
+<summary><b>Tuning, Latency & Troubleshooting Guide (Click to expand)</b></summary>
+
+| Symptom | Quick Fix |
+| :--- | :--- |
+| **Mic signal is too quiet** | Raise **Mic Gain** (`+6` to `+18 dB`) or switch `Mix` → `Ch 1 (L)` if using a 2-channel audio interface. |
+| **Room noise triggers phantom notes** | Drag **Noise Gate** higher (just above your room's idle dB on the input meter, typically `-45` to `-36 dB`). |
+| **Notes jump when starting a hum** | Increase **Scoop Filter** to `35–45 ms` and **Note Lock** to `0.75 st`. |
+| **No MIDI ports other than Microsoft GS Wavetable** | Make sure **loopMIDI** is running with a port created, then click `↻` next to **MIDI Out** in VoxMIDI. |
+| **Vowel CC filter control in FL Studio** | Right-click any synth cutoff knob in FL → **Link to controller...** → hum `"OO → EE"` so FL auto-detects `CC 74`. |
+
+</details>
 
 ---
 
-## Quick Start & Building from Source
+<h2 id="architecture">Signal & DSP Architecture</h2>
 
-### Prerequisites
-- **Windows 10 / 11 (x64)** with MSVC Build Tools
-- **Rust toolchain** (`stable` — install via [rustup.rs](https://rustup.rs/))
+<div align="center">
+  <img src="assets/architecture.svg" alt="VoxMIDI Signal Flow and DSP Pipeline" width="100%" />
+</div>
 
-### Build & Run
+| Module | Responsibility |
+| :--- | :--- |
+| [`src/dsp/pitch.rs`](src/dsp/pitch.rs) | 70 Hz Butterworth HPF and YIN pitch tracker with parabolic interpolation & octave guard |
+| [`src/dsp/theory.rs`](src/dsp/theory.rs) | Keys, 11 scales, custom 12-bit masks, and diatonic chord voicings |
+| [`src/dsp/arp.rs`](src/dsp/arp.rs) | BPM-synced arpeggiator and rhythmic chord pulse engine |
+| [`src/dsp/state_machine.rs`](src/dsp/state_machine.rs) | 5-frame median smoother, noise gate, scoop filter, midpoint hysteresis, & stuck-note guard |
+| [`src/dsp/formant.rs`](src/dsp/formant.rs) | 1024-pt FFT vowel formant tracker (`OO`–`EE`) and breath/envelope CC modulator |
+| [`src/dsp/beatbox.rs`](src/dsp/beatbox.rs) | Voiced-suppressed transient onset detector, 10-D classifier, and 5-hit calibration |
+| [`src/audio/mod.rs`](src/audio/mod.rs) | `cpal` WASAPI audio capture/output, lock-free `rtrb` ring buffers, and DSP worker |
+| [`src/audio/synth.rs`](src/audio/synth.rs) | Built-in detuned dual-saw + sub synth with feedback delay & 808 drum kit |
+| [`src/midi/mod.rs`](src/midi/mod.rs) | `midir` WinMM port management, MIDI event stream, and All-Notes-Off panic |
+| [`src/ui/mod.rs`](src/ui/mod.rs) | 4-mode hardware deck (`PERFORM`, `TRACK`, `DRUMS`, `I/O`), pitch scope, and scale keybed |
+| [`src/ui/theme.rs`](src/ui/theme.rs) | Matte aluminum faceplate theme, DIN/Consolas typography, rotary encoders, and tactile keys |
+
+---
+
+## Building from Source
 
 ```powershell
 git clone https://github.com/nguyenlean17/voxmidi.git
 cd voxmidi
 
-# Run DSP unit tests
+# Run all 15 DSP & state-machine unit tests
 cargo test
 
-# Build and launch optimized release binary (recommended for low-latency audio)
+# Build & launch optimized release binary (recommended for real-time audio)
 cargo run --release
 ```
 
-The compiled executable is written to `target\release\voxmidi.exe`.
+Requires **Windows 10/11 (x64)** with MSVC Build Tools and **Rust (stable)**. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md) for details.
 
 ---
 
-## Tuning & Calibration Tips
+<h2 id="roadmap">Roadmap</h2>
 
-| Control | What It Solves | Recommended Starting Point |
-| :--- | :--- | :--- |
-| **Noise Gate (dB)** | Room noise or headphone bleed triggering phantom notes | Just above your room floor (`-45` to `-38 dB`) |
-| **Scoop Filter (ms)** | Stray semitones firing while your voice slides onto a note | `18–28 ms` (`0 ms` for snappy staccato) |
-| **Note Lock (st)** | Vibrato fluttering between two adjacent notes | `0.55–0.70 st` |
-| **Beatbox Sensitivity** | Missed soft hits vs accidental triggers while singing | `0.55–0.70` |
-| **Train (5x)** | Customizes Kick / Snare / Hi-Hat / Clap detection to your voice & mic | Click **Train (5x)** on a pad and beatbox that sound 5 times |
+- [ ] Native **VST3 / CLAP** plugin target via `nih-plug` (zero virtual MIDI cable needed)
+- [ ] **macOS** (CoreAudio / CoreMIDI) and **Linux** (ALSA / JACK / PipeWire) support
+- [ ] **Ableton Link** tempo sync for the built-in arpeggiator
+- [ ] **Audio-to-MIDI Drag & Drop** clip recorder (export hummed takes as `.mid` directly into FL Piano Roll)
+- [ ] Experimental local neural **DDSP timbre transfer** (hum → live sax, violin, or brass)
 
 ---
 
-## Project Structure
+<div align="center">
 
-| File | Responsibility |
-| :--- | :--- |
-| [`src/main.rs`](src/main.rs) | Native `eframe` window setup and app entry point |
-| [`src/config.rs`](src/config.rs) | Serializable settings, input channel modes, and `%APPDATA%\VoxMIDI\config.json` persistence |
-| [`src/dsp/pitch.rs`](src/dsp/pitch.rs) | 70 Hz Butterworth HPF and YIN pitch tracker with octave-jump suppression |
-| [`src/dsp/theory.rs`](src/dsp/theory.rs) | Keys, 11 scales, custom 12-bit masks, and diatonic chord voicings |
-| [`src/dsp/arp.rs`](src/dsp/arp.rs) | BPM-synced arpeggiator and rhythmic chord pulse engine |
-| [`src/dsp/state_machine.rs`](src/dsp/state_machine.rs) | Median smoothing, noise gate, scoop filter, midpoint hysteresis, pitch bend, and stuck-note guard |
-| [`src/dsp/formant.rs`](src/dsp/formant.rs) | FFT vowel formant tracker (`OO`–`EE`) and breath/envelope CC generator |
-| [`src/dsp/beatbox.rs`](src/dsp/beatbox.rs) | Transient onset detector, 10-D drum classifier, and 5-hit calibration |
-| [`src/audio/mod.rs`](src/audio/mod.rs) | `cpal` WASAPI audio capture/output, lock-free `rtrb` worker, and DSP orchestration |
-| [`src/audio/synth.rs`](src/audio/synth.rs) | Built-in low-latency polyphonic monitor synth and synthesized drum kit |
-| [`src/midi/mod.rs`](src/midi/mod.rs) | `midir` WinMM port management, MIDI output, and panic handler |
-| [`src/ui/mod.rs`](src/ui/mod.rs) | Dark-studio `egui` interface (pitch wheel, pitch ribbon, 2D vowel pad, drum pads) |
-
----
-
-## Contributing
-
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing guidelines.
-
-## License
+If **VoxMIDI** helped you catch a melody or beat idea faster, consider giving it a **Star** ⭐
 
 Licensed under the [MIT License](LICENSE).
+
+</div>

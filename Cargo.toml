@@ -1,6 +1,6 @@
 [package]
 name = "voxmidi"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Real-time Voice-to-MIDI controller, scale-locked chord generator, vowel modulator, and beatbox drum trigger for FL Studio"
 license = "MIT"
@@ -17,6 +17,7 @@ rustfft = "6"
 rtrb = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
 
 [profile.release]
 opt-level = 3
