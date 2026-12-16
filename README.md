@@ -10,22 +10,22 @@ An open-source, lock-free Rust alternative to Vochlea Dubler 2 — zero subscrip
 
 <p>
   <a href="https://github.com/nguyenlean17/voxmidi/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/nguyenlean17/voxmidi/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI Status" />
+    <img src="https://img.shields.io/github/actions/workflow/status/nguyenlean17/voxmidi/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI&color=222326" alt="CI Status" />
   </a>
   <a href="https://github.com/nguyenlean17/voxmidi/releases/latest">
-    <img src="https://img.shields.io/github/v/release/nguyenlean17/voxmidi?style=for-the-badge&color=38BDF8&label=Release" alt="Latest Release" />
+    <img src="https://img.shields.io/github/v/release/nguyenlean17/voxmidi?style=for-the-badge&color=FF4E00&label=Release" alt="Latest Release" />
   </a>
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-34D399?style=for-the-badge" alt="MIT License" />
+    <img src="https://img.shields.io/badge/License-MIT-2B74E4?style=for-the-badge" alt="MIT License" />
   </a>
   <a href="https://www.rust-lang.org/">
-    <img src="https://img.shields.io/badge/Built%20With-Rust%202021-F97316?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 2021" />
+    <img src="https://img.shields.io/badge/Built%20With-Rust%202021-161618?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 2021" />
   </a>
   <a href="#fl-studio-setup">
-    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
+    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-D69E00?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
   </a>
   <a href="https://github.com/nguyenlean17/voxmidi/stargazers">
-    <img src="https://img.shields.io/github/stars/nguyenlean17/voxmidi?style=for-the-badge&color=F59E0B" alt="GitHub Stars" />
+    <img src="https://img.shields.io/github/stars/nguyenlean17/voxmidi?style=for-the-badge&color=4C4C4A" alt="GitHub Stars" />
   </a>
 </p>
 

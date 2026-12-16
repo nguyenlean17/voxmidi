@@ -1,93 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="VoxMIDI Real-Time DSP and MIDI Routing Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="VoxMIDI MK II Signal Flow and DSP Architecture">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0B0E14" />
-      <stop offset="100%" stop-color="#111723" />
-    </linearGradient>
-    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#818CF8" />
-    </linearGradient>
-    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FF4E00" />
     </marker>
-    <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA" />
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2B74E4" />
     </marker>
-    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399" />
+    <marker id="arrOchre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D69E00" />
     </marker>
-    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+    <marker id="arrGraphite" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4C4C4A" />
     </marker>
   </defs>
 
-  <!-- Outer Dark Studio Canvas -->
-  <rect x="1" y="1" width="958" height="318" rx="14" fill="url(#bgGrad)" stroke="#232B3A" stroke-width="1.5" />
+  <!-- Matte Aluminum Chassis -->
+  <rect x="1" y="1" width="958" height="318" rx="8" fill="#E5E4DF" stroke="#C4C3BC" stroke-width="1.5" />
 
-  <!-- Header -->
-  <text x="28" y="34" fill="#E2E8F0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.2">VOXMIDI SIGNAL &amp; DSP PIPELINE</text>
-  <text x="932" y="34" text-anchor="end" fill="#64748B" font-family="Consolas, monospace" font-size="11">256-sample hop (~5.3 ms @ 48 kHz) • Lock-Free rtrb</text>
-  <line x1="28" y1="46" x2="932" y2="46" stroke="#1E293B" stroke-width="1" />
+  <!-- Corner Machined Registration Marks -->
+  <g stroke="#9E9D95" stroke-width="1">
+    <line x1="12" y1="16" x2="20" y2="16" /><line x1="16" y1="12" x2="16" y2="20" />
+    <line x1="940" y1="16" x2="948" y2="16" /><line x1="944" y1="12" x2="944" y2="20" />
+    <line x1="12" y1="304" x2="20" y2="304" /><line x1="16" y1="300" x2="16" y2="308" />
+    <line x1="940" y1="304" x2="948" y2="304" /><line x1="944" y1="300" x2="944" y2="308" />
+  </g>
+
+  <!-- Header Silkscreen -->
+  <text x="30" y="31" fill="#161618" font-family="Bahnschrift, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.2">VOXMIDI MK II</text>
+  <text x="150" y="31" fill="#FF4E00" font-family="Consolas, monospace" font-size="11" font-weight="700">SIGNAL &amp; DSP SCHEMATIC</text>
+  <text x="930" y="31" text-anchor="end" fill="#5C5B56" font-family="Consolas, monospace" font-size="10.5">256-SAMPLE HOP (~5.3 MS @ 48 KHZ) • LOCK-FREE RTRB</text>
+  <line x1="30" y1="42" x2="930" y2="42" stroke="#C4C3BC" stroke-width="1" />
 
   <!-- Stage 1: Microphone -->
-  <rect x="28" y="122" width="136" height="84" rx="10" fill="#141923" stroke="#38BDF8" stroke-width="1.5" />
-  <text x="96" y="152" text-anchor="middle" fill="#38BDF8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Microphone</text>
-  <text x="96" y="172" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11">WASAPI / cpal</text>
-  <text x="96" y="189" text-anchor="middle" fill="#64748B" font-family="Consolas, monospace" font-size="10">Mix / Ch1 / Ch2</text>
+  <rect x="30" y="124" width="134" height="82" rx="4" fill="#F2F1EC" stroke="#B8B6AE" stroke-width="1.2" />
+  <circle cx="43" cy="137" r="2.8" fill="#4C4C4A" />
+  <text x="97" y="152" text-anchor="middle" fill="#161618" font-family="Bahnschrift, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">MIC INPUT</text>
+  <text x="97" y="170" text-anchor="middle" fill="#5C5B56" font-family="Consolas, monospace" font-size="10.5">WASAPI / CPAL</text>
+  <text x="97" y="187" text-anchor="middle" fill="#5C5B56" font-family="Consolas, monospace" font-size="10">MIX • CH1 • CH2</text>
 
-  <!-- Arrow 1 -> 2 -->
-  <line x1="164" y1="164" x2="198" y2="164" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrowCyan)" />
+  <!-- Trace 1 -> 2 -->
+  <line x1="164" y1="165" x2="196" y2="165" stroke="#4C4C4A" stroke-width="1.8" marker-end="url(#arrGraphite)" />
 
   <!-- Stage 2: Front-End Gain + HPF -->
-  <rect x="200" y="122" width="136" height="84" rx="10" fill="#141923" stroke="#38BDF8" stroke-width="1.2" />
-  <text x="268" y="152" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">Input Stage</text>
-  <text x="268" y="172" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11">Gain (+0..24 dB)</text>
-  <text x="268" y="189" text-anchor="middle" fill="#64748B" font-family="Consolas, monospace" font-size="10">70 Hz Butterworth HPF</text>
+  <rect x="198" y="124" width="136" height="82" rx="4" fill="#F2F1EC" stroke="#B8B6AE" stroke-width="1.2" />
+  <circle cx="211" cy="137" r="2.8" fill="#4C4C4A" />
+  <text x="266" y="152" text-anchor="middle" fill="#161618" font-family="Bahnschrift, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">INPUT STAGE</text>
+  <text x="266" y="170" text-anchor="middle" fill="#5C5B56" font-family="Consolas, monospace" font-size="10.5">GAIN +0..24 DB</text>
+  <text x="266" y="187" text-anchor="middle" fill="#5C5B56" font-family="Consolas, monospace" font-size="10">70 HZ BUTTERWORTH</text>
 
-  <!-- Branch Arrows from Input Stage -->
-  <path d="M 336 144 C 362 144, 360 96, 392 96" fill="none" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrowEmerald)" />
-  <line x1="336" y1="164" x2="392" y2="164" stroke="#A78BFA" stroke-width="1.8" marker-end="url(#arrowViolet)" />
-  <path d="M 336 184 C 362 184, 360 236, 392 236" fill="none" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#arrowAmber)" />
+  <!-- Recessed Matte-Black OLED DSP Core Housing -->
+  <rect x="372" y="54" width="350" height="222" rx="6" fill="#111214" stroke="#28292D" stroke-width="2" />
+  <text x="386" y="72" fill="#8A8C92" font-family="Consolas, monospace" font-size="9.5" letter-spacing="0.8">DSP ENGINE // PARALLEL ANALYSIS LANES</text>
 
-  <!-- Lane A: Pitch + Autotune + Chords + Arp -->
-  <rect x="394" y="64" width="310" height="64" rx="10" fill="#141923" stroke="#34D399" stroke-width="1.5" />
-  <text x="410" y="88" fill="#34D399" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">1. YIN Pitch + Playability Engine</text>
-  <text x="410" y="106" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11">5-Frame Median • Scoop Filter • Scale Lock</text>
-  <text x="410" y="121" fill="#64748B" font-family="Consolas, monospace" font-size="10">Auto-Chords • In-Key Bend • BPM Arpeggiator</text>
+  <!-- Orthogonal Branch Traces into OLED -->
+  <polyline points="334,148 354,148 354,108 380,108" fill="none" stroke="#FF4E00" stroke-width="1.8" marker-end="url(#arrOrange)" />
+  <line x1="334" y1="165" x2="380" y2="165" stroke="#2B74E4" stroke-width="1.8" marker-end="url(#arrBlue)" />
+  <polyline points="334,182 354,182 354,234 380,234" fill="none" stroke="#D69E00" stroke-width="1.8" marker-end="url(#arrOchre)" />
 
-  <!-- Lane B: Vowel Formant -->
-  <rect x="394" y="136" width="310" height="60" rx="10" fill="#141923" stroke="#A78BFA" stroke-width="1.5" />
-  <text x="410" y="160" fill="#A78BFA" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">2. Vowel Formant Modulator</text>
-  <text x="410" y="179" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11">1024-pt FFT (OO → OH → AH → EH → EE)</text>
+  <!-- Lane 1: Pitch + Playability + Arp -->
+  <rect x="384" y="80" width="326" height="58" rx="4" fill="#181A1E" stroke="#FF4E00" stroke-width="1.4" />
+  <circle cx="397" cy="94" r="3" fill="#FF4E00" />
+  <text x="407" y="98" fill="#F2F1EC" font-family="Bahnschrift, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">01  YIN PITCH + PLAYABILITY</text>
+  <text x="396" y="114" fill="#B6B8BE" font-family="Consolas, monospace" font-size="10">5-Frame Median • Scoop Filter • Scale Lock</text>
+  <text x="396" y="129" fill="#FF4E00" font-family="Consolas, monospace" font-size="9.5">Auto-Chords • In-Key Bend • BPM Arpeggiator</text>
 
-  <!-- Lane C: Beatbox -->
-  <rect x="394" y="204" width="310" height="64" rx="10" fill="#141923" stroke="#F59E0B" stroke-width="1.5" />
-  <text x="410" y="228" fill="#F59E0B" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">3. Unvoiced Beatbox Classifier</text>
-  <text x="410" y="246" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Voiced-Suppressed Onset • 10-D Spectral</text>
-  <text x="410" y="261" fill="#64748B" font-family="Consolas, monospace" font-size="10">Kick • Snare • Hi-Hat • Clap (5-Hit Train)</text>
+  <!-- Lane 2: Vowel Formant -->
+  <rect x="384" y="145" width="326" height="52" rx="4" fill="#181A1E" stroke="#2B74E4" stroke-width="1.4" />
+  <circle cx="397" cy="159" r="3" fill="#2B74E4" />
+  <text x="407" y="163" fill="#F2F1EC" font-family="Bahnschrift, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">02  VOWEL FORMANT CC</text>
+  <text x="396" y="182" fill="#B6B8BE" font-family="Consolas, monospace" font-size="10">1024-pt FFT (OO → OH → AH → EH → EE)</text>
 
-  <!-- Merge Arrows to Output -->
-  <path d="M 704 96 C 736 96, 736 126, 764 126" fill="none" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrowEmerald)" />
-  <path d="M 704 166 C 736 166, 736 138, 764 138" fill="none" stroke="#A78BFA" stroke-width="1.8" marker-end="url(#arrowViolet)" />
-  <path d="M 704 236 C 736 236, 736 150, 764 150" fill="none" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#arrowAmber)" />
+  <!-- Lane 3: Beatbox Classifier -->
+  <rect x="384" y="204" width="326" height="58" rx="4" fill="#181A1E" stroke="#D69E00" stroke-width="1.4" />
+  <circle cx="397" cy="218" r="3" fill="#D69E00" />
+  <text x="407" y="222" fill="#F2F1EC" font-family="Bahnschrift, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">03  UNVOICED BEATBOX</text>
+  <text x="396" y="238" fill="#B6B8BE" font-family="Consolas, monospace" font-size="10">Voiced-Suppressed Onset • 10-D Spectral</text>
+  <text x="396" y="253" fill="#D69E00" font-family="Consolas, monospace" font-size="9.5">Kick • Snare • Hi-Hat • Clap (5-Hit Train)</text>
 
-  <!-- Branch to Monitor Synth -->
-  <path d="M 704 114 C 734 114, 734 226, 764 226" fill="none" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrowCyan)" />
+  <!-- Merge Traces Out of OLED -->
+  <polyline points="710,108 742,108 742,116 762,116" fill="none" stroke="#FF4E00" stroke-width="1.8" marker-end="url(#arrOrange)" />
+  <polyline points="710,165 748,165 748,128 762,128" fill="none" stroke="#2B74E4" stroke-width="1.8" marker-end="url(#arrBlue)" />
+  <polyline points="710,234 754,234 754,140 762,140" fill="none" stroke="#D69E00" stroke-width="1.8" marker-end="url(#arrOchre)" />
 
-  <!-- Output 1: MIDI -> FL Studio -->
-  <rect x="766" y="78" width="166" height="96" rx="10" fill="#141923" stroke="url(#cyanGrad)" stroke-width="1.8" />
-  <text x="849" y="106" text-anchor="middle" fill="#38BDF8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">MIDI Out (midir)</text>
-  <text x="849" y="126" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">FL Studio / Any DAW</text>
-  <text x="849" y="145" text-anchor="middle" fill="#94A3B8" font-family="Consolas, monospace" font-size="10">Ch 1 Notes / CC 74</text>
-  <text x="849" y="160" text-anchor="middle" fill="#F59E0B" font-family="Consolas, monospace" font-size="10">Ch 10 FPC Drums</text>
+  <!-- Dashed Monitor Branch -->
+  <polyline points="710,122 734,122 734,234 762,234" fill="none" stroke="#4C4C4A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrGraphite)" />
 
-  <!-- Output 2: Built-In Monitor Synth -->
-  <rect x="766" y="190" width="166" height="78" rx="10" fill="#141923" stroke="#232B3A" stroke-width="1.4" />
-  <text x="849" y="216" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Monitor Synth</text>
-  <text x="849" y="234" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="10.5">Dual-Saw + Sub + Delay</text>
-  <text x="849" y="251" text-anchor="middle" fill="#64748B" font-family="Consolas, monospace" font-size="10">808 Drum Preview</text>
+  <!-- Output 1: MIDI Out (Dark Keycap Style) -->
+  <rect x="764" y="76" width="166" height="98" rx="4" fill="#222326" stroke="#161618" stroke-width="1.5" />
+  <circle cx="777" cy="90" r="3" fill="#FF4E00" />
+  <text x="847" y="104" text-anchor="middle" fill="#F2F1EC" font-family="Bahnschrift, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">MIDI OUT (MIDIR)</text>
+  <text x="847" y="123" text-anchor="middle" fill="#FF4E00" font-family="Consolas, monospace" font-size="11" font-weight="700">FL STUDIO / DAW</text>
+  <text x="847" y="142" text-anchor="middle" fill="#B6B8BE" font-family="Consolas, monospace" font-size="10">CH 1 NOTES • CC 74</text>
+  <text x="847" y="158" text-anchor="middle" fill="#D69E00" font-family="Consolas, monospace" font-size="10">CH 10 FPC DRUMS</text>
 
-  <!-- Footer legend -->
-  <text x="28" y="298" fill="#64748B" font-family="Segoe UI, Arial, sans-serif" font-size="10.5">Zero heap allocations or mutex locks in audio callbacks • Native Windows WASAPI + WinMM</text>
+  <!-- Output 2: Monitor Synth (Light Keycap Style) -->
+  <rect x="764" y="190" width="166" height="84" rx="4" fill="#F2F1EC" stroke="#B8B6AE" stroke-width="1.2" />
+  <circle cx="777" cy="204" r="2.8" fill="#4C4C4A" />
+  <text x="847" y="218" text-anchor="middle" fill="#161618" font-family="Bahnschrift, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">MONITOR SYNTH</text>
+  <text x="847" y="237" text-anchor="middle" fill="#5C5B56" font-family="Consolas, monospace" font-size="10.5">DUAL-SAW + SUB</text>
+  <text x="847" y="254" text-anchor="middle" fill="#5C5B56" font-family="Consolas, monospace" font-size="10">220 MS DELAY • 808S</text>
+
+  <!-- Footer Spec Line -->
+  <line x1="30" y1="288" x2="930" y2="288" stroke="#C4C3BC" stroke-width="1" />
+  <text x="30" y="305" fill="#5C5B56" font-family="Consolas, monospace" font-size="10">ZERO ALLOCATIONS OR MUTEX LOCKS IN AUDIO CALLBACKS</text>
+  <text x="930" y="305" text-anchor="end" fill="#5C5B56" font-family="Consolas, monospace" font-size="10">NATIVE WINDOWS WASAPI + WINMM</text>
 </svg>
