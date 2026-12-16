@@ -1,19 +1,19 @@
 <div align="center">
 
-<img src="assets/hero-banner.png" alt="VoxMIDI — Voice to MIDI Studio" width="100%" />
+<img src="assets/hero-banner.png" alt="Humdeck — Free Open-Source Dubler 2 Alternative & Voice to MIDI Studio" width="100%" />
 
-<br />
+<h1>Humdeck — Free Open-Source Dubler 2 Alternative for FL Studio &amp; DAWs</h1>
 
-**Sing, hum, or beatbox into your mic — play any synth, chord progression, arpeggio, or drum rack in FL Studio & any DAW at sub-10ms latency.**
+**Sing, hum, or beatbox into your mic — play any synth, chord progression, arpeggio, or drum rack at sub-10ms latency.**
 
-An open-source, lock-free Rust alternative to Vochlea Dubler 2 — zero subscriptions, zero cloud latency, 100% local DSP.
+Zero subscriptions, zero cloud latency, 100% local DSP written in Rust.
 
 <p>
-  <a href="https://github.com/nguyenlean17/voxmidi/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/nguyenlean17/voxmidi/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI&color=222326" alt="CI Status" />
+  <a href="https://github.com/nguyenlean17/humdeck/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/nguyenlean17/humdeck/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI&color=222326" alt="CI Status" />
   </a>
-  <a href="https://github.com/nguyenlean17/voxmidi/releases/latest">
-    <img src="https://img.shields.io/github/v/release/nguyenlean17/voxmidi?style=for-the-badge&color=FF4E00&label=Release" alt="Latest Release" />
+  <a href="https://github.com/nguyenlean17/humdeck/releases/latest">
+    <img src="https://img.shields.io/github/v/release/nguyenlean17/humdeck?style=for-the-badge&color=FF4E00&label=Release" alt="Latest Release" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-2B74E4?style=for-the-badge" alt="MIT License" />
@@ -24,19 +24,19 @@ An open-source, lock-free Rust alternative to Vochlea Dubler 2 — zero subscrip
   <a href="#fl-studio-setup">
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-D69E00?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
   </a>
-  <a href="https://github.com/nguyenlean17/voxmidi/stargazers">
-    <img src="https://img.shields.io/github/stars/nguyenlean17/voxmidi?style=for-the-badge&color=4C4C4A" alt="GitHub Stars" />
+  <a href="https://github.com/nguyenlean17/humdeck/stargazers">
+    <img src="https://img.shields.io/github/stars/nguyenlean17/humdeck?style=for-the-badge&color=4C4C4A" alt="GitHub Stars" />
   </a>
 </p>
 
 <p>
   <a href="#download">Download</a> •
-  <a href="#why-voxmidi">Why VoxMIDI</a> •
+  <a href="#why-humdeck">Why Humdeck</a> •
   <a href="#features">Features</a> •
   <a href="#play-styles">Play Styles</a> •
   <a href="#fl-studio-setup">FL Studio Setup</a> •
   <a href="#architecture">Architecture</a> •
-  <a href="#roadmap">Roadmap</a>
+  <a href="#faq">FAQ</a>
 </p>
 
 </div>
@@ -46,30 +46,30 @@ An open-source, lock-free Rust alternative to Vochlea Dubler 2 — zero subscrip
 ## Studio Interface
 
 <div align="center">
-  <img src="assets/screenshot.png" alt="VoxMIDI MK II — Tactile Voice-to-MIDI Hardware Interface" width="100%" />
+  <img src="assets/screenshot.png" alt="Humdeck 01 — Tactile Voice-to-MIDI Hardware Interface" width="100%" />
   <br />
-  <sub>Real desktop capture of <b>VoxMIDI MK II</b>: recessed OLED pitch &amp; parameter scope, 4 color-coded rotary encoders, 1-click Play Style keys, and interactive 12-note scale keybed.</sub>
+  <sub>Real desktop capture of <b>Humdeck</b>: recessed OLED pitch &amp; parameter scope, 4 color-coded rotary encoders, 1-click Play Style keys, and interactive 12-note scale keybed.</sub>
 </div>
 
 ---
 
 <h2 id="download">Download (Zero Setup for Producers)</h2>
 
-You do **not** need Rust or a compiler installed to use VoxMIDI:
+You do **not** need Rust or a compiler installed to use Humdeck:
 
-1. Grab **`voxmidi-windows-x86_64.zip`** from the [**Latest GitHub Release**](https://github.com/nguyenlean17/voxmidi/releases/latest).
-2. Extract and run `voxmidi.exe` — the built-in **Monitor Synth** lets you hum melodies, lush chords, arpeggios, and beatbox drums immediately before even opening your DAW.
+1. Grab **`humdeck-windows-x86_64.zip`** from the [**Latest GitHub Release**](https://github.com/nguyenlean17/humdeck/releases/latest).
+2. Extract and run `humdeck.exe` — the built-in **Monitor Synth** lets you hum melodies, lush chords, arpeggios, and beatbox drums immediately before even opening your DAW.
 
 ---
 
-<h2 id="why-voxmidi">Why VoxMIDI?</h2>
+<h2 id="why-humdeck">Free Open-Source Dubler 2 Alternative</h2>
 
-Most audio-to-MIDI plugins either cost $200+, require you to sing with studio-perfect pitch, or lag noticeably on low notes. VoxMIDI is engineered around **forgiving musicality** so anyone can sketch chords, leads, and drum grooves in seconds.
+Most audio-to-MIDI tools either cost $200+, require you to sing with studio-perfect pitch, or lag noticeably on low notes. Humdeck is engineered around **forgiving musicality** so anyone can sketch chords, leads, and drum grooves in seconds.
 
-| Capability | **VoxMIDI (v0.2.0)** | **Vochlea Dubler 2** | **Typical Audio-to-MIDI VST** |
+| Capability | **Humdeck (v0.2.0)** | **Vochlea Dubler 2** | **Typical Audio-to-MIDI VST** |
 | :--- | :---: | :---: | :---: |
 | **Price & License** | **Free / MIT Open Source** | ~$249 Paid | $0 – $99 |
-| **Scale Lock + Custom Wheel** | ✅ 11 scales + click-to-toggle wheel | ✅ | ⚠️ Usually basic |
+| **Scale Lock + Custom Keybed** | ✅ 11 scales + click-to-toggle keybed | ✅ | ⚠️ Usually basic |
 | **Diatonic Auto-Chords** | ✅ 7 voicings (`Triad`, `7th`, `Open`, `Sus`…) | ✅ | ❌ Single note only |
 | **BPM-Synced Arpeggiator** | ✅ Built-in (`Up`, `Down`, `Up/Down`, `Pulse`, `Random`) | ❌ | ❌ |
 | **Imperfect-Hum Smoothing** | ✅ 5-frame median + Scoop Filter + Midpoint Hysteresis | ✅ | ❌ Raw / jittery |
@@ -83,21 +83,21 @@ Most audio-to-MIDI plugins either cost $200+, require you to sing with studio-pe
 <h2 id="features">Core Features</h2>
 
 - **Low-Latency YIN Pitch Engine (`~5.3 ms` hop @ `48 kHz`):** 70 Hz Butterworth high-pass filter, `1536`-sample YIN estimator with parabolic sub-cent interpolation, 5-frame median pitch smoothing, and a 3-frame octave-jump guard.
-- **Circular 12-Note Pitch Wheel & Auto-Chords:** Lock to 11 scales (defaults to **Pentatonic Minor** so casual humming can't hit a sour note), click any note on the wheel to customize your scale, shift octaves (`-2..+2`), and stack diatonic **Triads**, **7ths**, **Power**, **Octaves**, **Sus2**, **Sus4**, or **Open Triads**.
-- **Forgetting-Proof Playability State Machine:**
+- **12-Note Tactile Scale Keybed & Auto-Chords:** Lock to 11 scales (defaults to **Pentatonic Minor** so casual humming can't hit a sour note), click any key on the keybed to customize your scale, shift octaves (`-2..+2`), and stack diatonic **Triads**, **7ths**, **Power**, **Octaves**, **Sus2**, **Sus4**, or **Open Triads**.
+- **Forgiving Playability State Machine:**
   - Dual-threshold **Noise Gate** + hold timer so sustained humming doesn't chop.
   - **Scoop Filter** (`0..75 ms`) to suppress pitch slides at note attacks.
   - Scale-aware **Note Lock** hysteresis (`0.25..1.10 st`) to stop flutter across wide scale midpoints.
   - **Legato** (glide-friendly) & **Retrigger** modes, plus **Pitch Bend** (`Off`, `Natural` clamped safely in-key, `Continuous`) and **PANIC** (`All Notes Off` across Ch 1–16).
 - **2D Vowel Formant Modulation:** Real-time `1024`-pt FFT spectral tracker (`OO → OH → AH → EH → EE`) driving smoothed MIDI CC (default `CC 74` Filter Cutoff) + optional Breath/Envelope CC (`CC 11` / `CC 1`).
-- **Beatbox Drum Triggers + 5-Hit Training:** Voiced-vs-unvoiced separation keeps singing from firing accidental drums, while unvoiced transients classify into **Kick** (`36`), **Snare** (`38`), **Hi-Hat** (`42`), or **Clap** (`39`) — click **Train (5x)** on any pad to calibrate to your own voice and mic.
-- **`◎ Center Voice` & Mic Gain (`+0..24 dB`):** Boost quiet mics cleanly and click **Center Voice** while humming comfortably to map your natural pitch straight to the key's tonic.
+- **Beatbox Drum Triggers + 5-Hit Training:** Voiced-vs-unvoiced separation keeps singing from firing accidental drums, while unvoiced transients classify into **Kick** (`36`), **Snare** (`38`), **Hi-Hat** (`42`), or **Clap** (`39`) — click **Train 5x** on any pad to calibrate to your own voice and mic.
+- **`Center Voice` & Mic Gain (`+0..24 dB`):** Boost quiet mics cleanly and click **Center Voice** while humming comfortably to map your natural pitch straight to the key's tonic.
 
 ---
 
 <h2 id="play-styles">1-Click Play Styles</h2>
 
-Pick a style from the top bar depending on what you want to play:
+Pick a style from the hardware deck depending on what you want to play:
 
 | Play Style | Scale / Voicing | Best For |
 | :--- | :--- | :--- |
@@ -111,37 +111,37 @@ Pick a style from the top bar depending on what you want to play:
 
 <h2 id="fl-studio-setup">30-Second FL Studio Setup</h2>
 
-VoxMIDI runs alongside FL Studio just like Dubler 2 and sends live MIDI over a virtual loopback cable:
+Humdeck runs alongside FL Studio just like Dubler 2 and sends live MIDI over a virtual loopback cable:
 
 1. **Create a Virtual MIDI Port (one-time):**
-   - Open **[loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html)**, type `VoxMIDI` in **New port-name**, and click **`+`** *(or create a loopback port in Windows 11 MIDI Settings)*.
-2. **Select the Port in VoxMIDI:**
-   - Launch `voxmidi.exe`, choose your microphone, click **`↻`** next to **MIDI Out**, and pick **`★ VoxMIDI`**.
-   - *(Optional)* Uncheck **Monitor Synth** once FL Studio is making sound.
+   - Open **[loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html)**, type `Humdeck` in **New port-name**, and click **`+`** *(or create a loopback port in Windows 11 MIDI Settings)*.
+2. **Select the Port in Humdeck:**
+   - Launch `humdeck.exe`, switch to the **`I/O`** mode key, click **`SCAN`** next to **MIDI OUT**, and pick **`* Humdeck`**.
+   - *(Optional)* Toggle off **`MONITOR`** in the top bar once FL Studio is making sound.
 3. **Enable in FL Studio:**
-   - Press **`F10`** (**Options → MIDI Settings**), select **`VoxMIDI`** under **Input**, and click **Enable**.
+   - Press **`F10`** (**Options → MIDI Settings**), select **`Humdeck`** under **Input**, and click **Enable**.
    - **Melodies / Chords / Arp** send on **Channel 1** (plays whichever generator is selected in the Channel Rack).
-   - **Beatbox Drums** send on **Channel 10** for **FPC** (or toggle **`Ch 1 (Rack)`** to trigger the active Channel Rack drum sampler).
+   - **Beatbox Drums** send on **Channel 10** for **FPC** (or toggle **`Ch 1 (Rack)`** in **`DRUMS`** mode to trigger the active Channel Rack drum sampler).
 
 <details>
 <summary><b>Tuning, Latency & Troubleshooting Guide (Click to expand)</b></summary>
 
 | Symptom | Quick Fix |
 | :--- | :--- |
-| **Mic signal is too quiet** | Raise **Mic Gain** (`+6` to `+18 dB`) or switch `Mix` → `Ch 1 (L)` if using a 2-channel audio interface. |
-| **Room noise triggers phantom notes** | Drag **Noise Gate** higher (just above your room's idle dB on the input meter, typically `-45` to `-36 dB`). |
-| **Notes jump when starting a hum** | Increase **Scoop Filter** to `35–45 ms` and **Note Lock** to `0.75 st`. |
-| **No MIDI ports other than Microsoft GS Wavetable** | Make sure **loopMIDI** is running with a port created, then click `↻` next to **MIDI Out** in VoxMIDI. |
+| **Mic signal is too quiet** | Turn up the **Mic Gain** encoder (`+6` to `+18 dB`) or switch `Mix` → `Ch 1 (L)` under `I/O` if using a 2-channel audio interface. |
+| **Room noise triggers phantom notes** | Turn **Noise Gate** clockwise (just above your room's idle dB on the OLED meter, typically `-45` to `-36 dB`). |
+| **Notes jump when starting a hum** | Switch to `TRACK` mode and raise **Scoop** to `35–45 ms` and **Note Lock** to `0.75 st`. |
+| **No MIDI ports other than Microsoft GS Wavetable** | Make sure **loopMIDI** is running with a port created, then click `SCAN` next to **MIDI OUT** in `I/O`. |
 | **Vowel CC filter control in FL Studio** | Right-click any synth cutoff knob in FL → **Link to controller...** → hum `"OO → EE"` so FL auto-detects `CC 74`. |
 
 </details>
 
 ---
 
-<h2 id="architecture">Signal & DSP Architecture</h2>
+<h2 id="architecture">Signal &amp; DSP Architecture</h2>
 
 <div align="center">
-  <img src="assets/architecture.svg" alt="VoxMIDI Signal Flow and DSP Pipeline" width="100%" />
+  <img src="assets/architecture.svg" alt="Humdeck Signal Flow and DSP Pipeline" width="100%" />
 </div>
 
 | Module | Responsibility |
@@ -163,8 +163,8 @@ VoxMIDI runs alongside FL Studio just like Dubler 2 and sends live MIDI over a v
 ## Building from Source
 
 ```powershell
-git clone https://github.com/nguyenlean17/voxmidi.git
-cd voxmidi
+git clone https://github.com/nguyenlean17/humdeck.git
+cd humdeck
 
 # Run all 15 DSP & state-machine unit tests
 cargo test
@@ -174,6 +174,19 @@ cargo run --release
 ```
 
 Requires **Windows 10/11 (x64)** with MSVC Build Tools and **Rust (stable)**. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md) for details.
+
+---
+
+<h2 id="faq">FAQ</h2>
+
+**Is Humdeck a free Dubler 2 alternative?**  
+Yes. Humdeck is 100% free, open-source (MIT), and runs locally with real-time voice-to-MIDI pitch tracking, scale lock, auto-chords, BPM arpeggiator, vowel formant CC modulation, and calibrated beatbox drum triggers.
+
+**Does Humdeck work with FL Studio, Ableton Live, and other DAWs?**  
+Yes. Like Dubler 2, Humdeck runs as a standalone controller and routes live MIDI into FL Studio (or any DAW on Windows) over a virtual MIDI loopback port such as loopMIDI or Windows 11 MIDI Loopback.
+
+**Do I need to be a good singer to use it?**  
+No. **Easy Melody** defaults to Pentatonic Minor scale lock with a 5-frame median pitch smoother, scoop filter, and midpoint hysteresis so imperfect humming snaps cleanly into key.
 
 ---
 
@@ -189,7 +202,7 @@ Requires **Windows 10/11 (x64)** with MSVC Build Tools and **Rust (stable)**. Se
 
 <div align="center">
 
-If **VoxMIDI** helped you catch a melody or beat idea faster, consider giving it a **Star** ⭐
+If **Humdeck** helped you catch a melody or beat idea faster, consider giving it a **Star** ⭐
 
 Licensed under the [MIT License](LICENSE).
 

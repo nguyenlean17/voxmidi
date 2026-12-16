@@ -32,7 +32,7 @@ impl MidiEngine {
 
     pub fn refresh_ports(&mut self) {
         self.ports.clear();
-        match MidiOutput::new("VoxMIDI-Enumerator") {
+        match MidiOutput::new("Humdeck-Enumerator") {
             Ok(midi_out) => {
                 for port in midi_out.ports().iter() {
                     if let Ok(name) = midi_out.port_name(port) {
@@ -95,7 +95,7 @@ impl MidiEngine {
         self.conn = None;
         self.connected_name = None;
 
-        let midi_out = MidiOutput::new("VoxMIDI").map_err(|e| format!("MIDI init error: {e}"))?;
+        let midi_out = MidiOutput::new("Humdeck").map_err(|e| format!("MIDI init error: {e}"))?;
         let ports = midi_out.ports();
         let found = ports
             .into_iter()
@@ -103,7 +103,7 @@ impl MidiEngine {
             .ok_or_else(|| format!("MIDI port not found: {name}"))?;
 
         let conn = midi_out
-            .connect(&found, "VoxMIDI-Out")
+            .connect(&found, "Humdeck-Out")
             .map_err(|e| format!("MIDI connect error ({name}): {e}"))?;
 
         self.conn = Some(conn);

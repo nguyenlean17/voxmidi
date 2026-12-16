@@ -1560,6 +1560,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dfa686283ad6dd069f105e5ab091b04c62850d3e4cf5d67debad1933f55023df"
 
 [[package]]
+name = "humdeck"
+version = "0.2.0"
+dependencies = [
+ "cpal",
+ "eframe",
+ "image",
+ "midir",
+ "rtrb",
+ "rustfft",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "icu_collections"
 version = "2.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3502,20 +3516,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "voxmidi"
-version = "0.2.0"
-dependencies = [
- "cpal",
- "eframe",
- "image",
- "midir",
- "rtrb",
- "rustfft",
- "serde",
- "serde_json",
-]
 
 [[package]]
 name = "walkdir"

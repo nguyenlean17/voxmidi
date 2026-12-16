@@ -9,7 +9,7 @@ labels: bug
 A clear description of what happened vs. what you expected.
 
 ### Environment
-- **VoxMIDI Version:** (e.g. `v0.2.0`)
+- **Humdeck Version:** (e.g. `v0.2.0`)
 - **Windows Version:** (e.g. `Windows 11 24H2`)
 - **DAW:** (e.g. `FL Studio 2026`, `Ableton Live 12`)
 - **Microphone / Audio Interface:** (e.g. `Focusrite Scarlett 2i2`, `Blue Yeti`)

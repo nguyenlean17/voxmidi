@@ -117,11 +117,11 @@ impl AudioManager {
         let run_clone = Arc::clone(&running);
 
         let worker = thread::Builder::new()
-            .name("voxmidi-dsp".to_string())
+            .name("humdeck-dsp".to_string())
             .spawn(move || {
                 run_worker_loop(cfg_clone, tel_clone, cmd_clone, run_clone);
             })
-            .expect("failed to spawn voxmidi-dsp thread");
+            .expect("failed to spawn humdeck-dsp thread");
 
         Self {
             config_shared,

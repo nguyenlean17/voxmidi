@@ -1,6 +1,6 @@
-# Contributing to VoxMIDI
+# Contributing to Humdeck
 
-Thanks for your interest in improving **VoxMIDI**!
+Thanks for your interest in improving **Humdeck**!
 
 ## Development Setup
 

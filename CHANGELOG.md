@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **VoxMIDI** are documented in this file.
+All notable changes to **Humdeck** are documented in this file.
 
 ## [0.2.0] - 2026-12-16 — *Effortless Musicality*
 
@@ -25,3 +25,4 @@ All notable changes to **VoxMIDI** are documented in this file.
 - Circular 12-note scale wheel with 11 built-in scales, custom note toggling, and diatonic auto-chords.
 - Dual-threshold noise gate, scoop filter, legato/retrigger modes, and 2D FFT vowel formant CC modulator.
 - 4-pad beatbox classifier (**Kick**, **Snare**, **Hi-Hat**, **Clap**) with 5-hit calibration and WinMM MIDI output for FL Studio.
+- Initial project release (originally under `voxmidi`, later renamed to **Humdeck**).

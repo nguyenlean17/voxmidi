@@ -1,10 +1,10 @@
 [package]
-name = "voxmidi"
+name = "humdeck"
 version = "0.2.0"
 edition = "2021"
-description = "Real-time Voice-to-MIDI controller, scale-locked chord generator, vowel modulator, and beatbox drum trigger for FL Studio"
+description = "Free open-source Dubler 2 alternative — real-time Voice-to-MIDI controller, auto-chords, arpeggiator, and beatbox drums for FL Studio"
 license = "MIT"
-repository = "https://github.com/nguyenlean17/voxmidi"
+repository = "https://github.com/nguyenlean17/humdeck"
 readme = "README.md"
 keywords = ["midi", "audio", "dsp", "voice-to-midi", "fl-studio"]
 categories = ["multimedia::audio"]

@@ -42,7 +42,7 @@ pub struct LaunchOptions {
     pub demo_mode: bool,
 }
 
-pub struct VoxMidiApp {
+pub struct HumdeckApp {
     audio: AudioManager,
     cfg: AppConfig,
     mode: DeckMode,
@@ -54,7 +54,7 @@ pub struct VoxMidiApp {
     screenshot_saved: bool,
 }
 
-impl VoxMidiApp {
+impl HumdeckApp {
     pub fn new(cc: &eframe::CreationContext<'_>, launch_opts: LaunchOptions) -> Self {
         setup_te_theme(&cc.egui_ctx);
 
@@ -125,10 +125,10 @@ impl VoxMidiApp {
         tel.vowel_cc = 91;
         tel.vowel_label = "EH";
         tel.active_input_device = Some("Focusrite Scarlett 2i2".to_string());
-        tel.active_midi_port = Some("VoxMIDI (FL Studio)".to_string());
+        tel.active_midi_port = Some("Humdeck (FL Studio)".to_string());
         tel.has_virtual_midi_port = true;
         tel.audio_status = "LIVE @ 48000 HZ".to_string();
-        tel.midi_status = "MIDI -> VOXMIDI".to_string();
+        tel.midi_status = "MIDI -> HUMDECK".to_string();
 
         // Populate rich dual-trace pitch ribbon (C4 -> D#4 -> F4 -> D#4)
         let mut ribbon = VecDeque::with_capacity(180);
@@ -159,15 +159,15 @@ impl VoxMidiApp {
                 ui.add_space(3.0);
                 ui.horizontal(|ui| {
                     ui.label(
-                        egui::RichText::new("VOXMIDI")
+                        egui::RichText::new("HUMDECK")
                             .size(21.0)
                             .strong()
                             .color(INK),
                     );
                     ui.label(
-                        egui::RichText::new("MK II")
+                        egui::RichText::new("01")
                             .monospace()
-                            .size(10.5)
+                            .size(11.0)
                             .strong()
                             .color(SIGNAL_ORANGE),
                     );
@@ -1852,7 +1852,7 @@ impl VoxMidiApp {
                         match self.cfg.save() {
                             Ok(_) => {
                                 self.save_toast = Some((
-                                    "SAVED TO %APPDATA%\\VOXMIDI\\CONFIG.JSON".to_string(),
+                                    "SAVED TO %APPDATA%\\HUMDECK\\CONFIG.JSON".to_string(),
                                     Instant::now() + Duration::from_secs(3),
                                 ));
                             }
@@ -1886,9 +1886,9 @@ impl VoxMidiApp {
                 );
                 ui.add_space(8.0);
                 for step in [
-                    "1. Open loopMIDI and create a port named \"VoxMIDI\" (or Windows 11 MIDI Loopback).",
-                    "2. Click SCAN next to MIDI OUT on the left and select \"VoxMIDI\".",
-                    "3. In FL Studio: Options -> MIDI Settings (F10) -> Input -> enable \"VoxMIDI\".",
+                    "1. Open loopMIDI and create a port named \"Humdeck\" (or Windows 11 MIDI Loopback).",
+                    "2. Click SCAN next to MIDI OUT on the left and select \"Humdeck\".",
+                    "3. In FL Studio: Options -> MIDI Settings (F10) -> Input -> enable \"Humdeck\".",
                     "4. Melody/Arp sends on Ch 1 (Channel Rack); Drums default to Ch 10 (FPC).",
                 ] {
                     ui.label(egui::RichText::new(step).size(11.5).color(INK));
@@ -1899,7 +1899,7 @@ impl VoxMidiApp {
     }
 }
 
-impl eframe::App for VoxMidiApp {
+impl eframe::App for HumdeckApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.pull_calibrated_pads_from_worker();
         let mut tel = self.audio.telemetry.lock().unwrap().clone();

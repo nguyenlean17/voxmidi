@@ -6,7 +6,7 @@ mod ui;
 
 use eframe::egui;
 use std::path::PathBuf;
-use ui::{LaunchOptions, VoxMidiApp};
+use ui::{HumdeckApp, LaunchOptions};
 
 fn parse_launch_options() -> LaunchOptions {
     let mut opts = LaunchOptions::default();
@@ -31,15 +31,15 @@ fn main() -> eframe::Result<()> {
     let launch_opts = parse_launch_options();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("VoxMIDI MK II — Voice to MIDI Hardware Controller")
+            .with_title("Humdeck — Voice to MIDI Studio")
             .with_inner_size([1060.0, 642.0])
             .with_min_inner_size([960.0, 610.0]),
         ..Default::default()
     };
 
     eframe::run_native(
-        "VoxMIDI",
+        "Humdeck",
         options,
-        Box::new(move |cc| Ok(Box::new(VoxMidiApp::new(cc, launch_opts)))),
+        Box::new(move |cc| Ok(Box::new(HumdeckApp::new(cc, launch_opts)))),
     )
 }

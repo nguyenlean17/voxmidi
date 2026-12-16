@@ -287,15 +287,26 @@ impl AppConfig {
 
     pub fn config_path() -> PathBuf {
         if let Ok(appdata) = std::env::var("APPDATA") {
-            PathBuf::from(appdata).join("VoxMIDI").join("config.json")
+            PathBuf::from(appdata).join("Humdeck").join("config.json")
         } else {
-            PathBuf::from("voxmidi_config.json")
+            PathBuf::from("humdeck_config.json")
         }
+    }
+
+    pub fn legacy_config_path() -> Option<PathBuf> {
+        std::env::var("APPDATA")
+            .ok()
+            .map(|a| PathBuf::from(a).join("VoxMIDI").join("config.json"))
     }
 
     pub fn load() -> Self {
         let path = Self::config_path();
-        if let Ok(data) = std::fs::read_to_string(&path) {
+        let raw = std::fs::read_to_string(&path).or_else(|_| {
+            Self::legacy_config_path()
+                .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, ""))
+                .and_then(std::fs::read_to_string)
+        });
+        if let Ok(data) = raw {
             if let Ok(mut cfg) = serde_json::from_str::<AppConfig>(&data) {
                 // Migrate v1 configs to forgiving v2 defaults while keeping device choices & drum calibration
                 if cfg.config_version < CURRENT_CONFIG_VERSION {

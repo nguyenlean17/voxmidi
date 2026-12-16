@@ -1,6 +1,6 @@
 /target
 *.pdb
-voxmidi_config.json
+humdeck_config.json
 .DS_Store
 Thumbs.db
 .vscode/

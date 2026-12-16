@@ -31,13 +31,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item target/release/voxmidi.exe dist/
+          Copy-Item target/release/humdeck.exe dist/
           Copy-Item README.md dist/
           Copy-Item LICENSE dist/
-          Compress-Archive -Path dist/* -DestinationPath voxmidi-windows-x86_64.zip -Force
+          Compress-Archive -Path dist/* -DestinationPath humdeck-windows-x86_64.zip -Force
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: voxmidi-windows-x86_64.zip
+          files: humdeck-windows-x86_64.zip
           generate_release_notes: true

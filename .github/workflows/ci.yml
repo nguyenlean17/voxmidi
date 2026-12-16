@@ -36,5 +36,5 @@ jobs:
       - name: Upload release executable artifact
         uses: actions/upload-artifact@v4
         with:
-          name: voxmidi-windows-x86_64
-          path: target/release/voxmidi.exe
+          name: humdeck-windows-x86_64
+          path: target/release/humdeck.exe
